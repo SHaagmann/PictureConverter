@@ -2,6 +2,8 @@
 
 [Bilderwand für StateV öffnen](https://shaagmann.github.io/PictureConverter/)
 
+[Gemälde Donuts](https://shaagmann.github.io/PictureConverter/?painting=138a) verwendet das Querformat von `vw_prop_vw_wallart_138a`. Die Vorderseite nutzt rund 358 × 256 Pixel der Textur `prop_rusty_d`. Für YTD wird 2:1 exportiert, für StatePic eine quadratische Datei mit Zuschnittsausgleich.
+
 [Gemälde Bam - Wasted](https://shaagmann.github.io/PictureConverter/?painting=115a) zeigt auf der Vorderseite von `vw_prop_vw_wallart_115a` das ganze Motiv. Die vier Seiten wiederholen jeweils ihren eigenen Randstreifen. Der Export heißt `prop_popart3_d.webp` oder `prop_popart3_d.png`.
 
 [Gemälde Cat Hat Vigorous](https://shaagmann.github.io/PictureConverter/?painting=10a) verwendet die vollständige quadratische Vorderseite von `vw_prop_vw_wallart_10a`. Alle vier Seiten greifen auf den unteren Bildstreifen zu. Der Export heißt `prop_prbg_d.webp` oder `prop_prbg_d.png`.
@@ -17,7 +19,7 @@ Die erste Vorlage **Gemälde 4 by 3 multicolored squares** verwendet die UV-Koor
 
 ## Weitere Vorlagen
 
-Lege eine quadratische PNG mit 512 × 512 Pixeln in `assets/` ab. Pro Gemälde einen Eintrag in `catalog.js` ergänzen und in `index.html` die Versionskennung hinter `catalog.js?v=` ändern. Das folgende Beispiel zeigt die Struktur für ein einzelnes quadratisches Bild ohne Rand.
+Lege eine PNG mit 512 Pixeln Breite in `assets/` ab. Pro Gemälde einen Eintrag in `catalog.js` ergänzen und in `index.html` die Versionskennung hinter `catalog.js?v=` ändern. Das folgende Beispiel zeigt die Struktur für ein einzelnes quadratisches Bild ohne Rand.
 
 ```js
 {
@@ -34,7 +36,7 @@ Lege eine quadratische PNG mit 512 × 512 Pixeln in `assets/` ab. Pro Gemälde e
 
 Die ID muss eindeutig und dauerhaft sein. Mit `?painting=139a` öffnet sich die Vorlage direkt.
 
-Jedes Feld braucht eine Zeile in `uv`, von links oben nach rechts unten. Die ersten vier Werte geben links, oben, rechts und unten der Vorderseite an. Die nächsten vier beschreiben die Fläche inklusive Kanten. Alle Werte beziehen sich auf 512 Pixel. Der letzte Wert ist die physische Breite geteilt durch die Höhe. Die aktuelle Darstellung unterstützt rechteckige Raster mit gleich ausgerichteten Flächen.
+Jedes Feld braucht eine Zeile in `uv`, von links oben nach rechts unten. Die ersten vier Werte geben links, oben, rechts und unten der Vorderseite an. Die nächsten vier beschreiben die Fläche inklusive Kanten. Beide Achsen werden auf 512 Einheiten normiert. Bei abweichender Höhe die echte Pixelhöhe in `textureHeight` angeben. Der letzte Wert ist die physische Breite geteilt durch die Höhe. Die aktuelle Darstellung unterstützt rechteckige Raster mit gleich ausgerichteten Flächen.
 
 ## Betrieb
 
@@ -44,6 +46,7 @@ GitHub Pages veröffentlicht den Ordner `/ (root)` aus `main`. Kein Build erford
 
 Die Werte in `statePic.rect` beschreiben den sichtbaren Ausschnitt als [links, oben, rechts, unten] auf einer 512er Referenz. Rechts und unten sind exklusive Grenzen. Der Export passt die gesamte Textur einmal in dieses Rechteck ein. Die UV-Koordinaten des Modells bleiben unverändert.
 
+- 138a · Donuts · Mittiger Standardwert, noch ohne Messraster (`estimated`).
 - 115a · Bam - Wasted · Messraster von Y 112 bis 400 (`grid`).
 - 139a · 4 × 3 · Der mittige Ausschnitt wurde im Spiel bestätigt (`ingame`).
 - 10a · Cat Hat Vigorous · Messraster von Y 112 bis 400 (`grid`).

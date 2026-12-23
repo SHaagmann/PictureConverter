@@ -42,7 +42,7 @@ aside label{margin-top:12px}details{margin:10px 0}details+br{display:none}
 <select id="resolution"><option value="512">512 × 512 · Original</option><option value="1024">1024 × 1024</option><option value="2048" selected>2048 × 2048</option><option value="4096">4096 × 4096</option></select>
 <p id="detail"></p><label for="format">Dateiformat</label><select id="format"><option value="webp">WebP · unter 2 MB</option><option value="png">PNG · ohne Größenlimit</option></select><p id="limit"></p><button id="save" class="primary">WebP herunterladen ↓</button><p id="status" role="status">Die Markierung bleibt nur in der Vorschau.</p></aside></article>
 <footer hidden><span id="count"></span><input type="file" id="previous" hidden accept=".html"><button id="openProject">Projekt öffnen</button><button id="project">Bearbeitbare Kopie speichern</button></footer></main>
-<script id="catalog" src="./catalog.js?v=statepic-1"></script>
+<script id="catalog" src="./catalog.js?v=138a-1"></script>
 <script id="data" type="application/json">{}</script>
 <script>
 const $=id=>document.getElementById(id), ctx=$('sheet').getContext('2d'),
@@ -62,6 +62,9 @@ $('painting').onchange=e=>{
 };
 $('legacy').hidden=preset.id!=='139a';
 const sheet=$('sheet');
+// UV coordinates use a 512-unit square even for non-square textures.
+const nativeHeight=preset.textureHeight||512;
+const heightFor=(width,fix)=>fix?width:Math.round(width*nativeHeight/512);
 const viewWidth=columns*128,viewHeight=rows*128;
 const previewScale=Math.max(1,Math.ceil(512/viewWidth));
 sheet.width=viewWidth*previewScale;sheet.height=viewHeight*previewScale;
@@ -79,7 +82,7 @@ function select(i){
  index=i;const c=cells[i];
  cells.forEach((v,j)=>v.btn.classList.toggle('active',i===j));
  $('number').textContent='FELD '+c.btn.dataset.id+' / '+uv.length;
- $('size').textContent=c.fw.toFixed(1)+' × '+c.fh.toFixed(1)+' UV-Pixel';
+ $('size').textContent=c.fw.toFixed(1)+' × '+(c.fh*nativeHeight/512).toFixed(1)+' UV-Pixel';
  $('mode').selectedIndex=c.mode;$('color').value=c.color;
  for(const id of ['reset','mode','color','zoom','center'])$(id).disabled=!c.img;
  $('zoom').value=c.zoom;$('percent').textContent=c.zoom+' %';
@@ -120,7 +123,7 @@ $('center').onclick=()=>{Object.assign(cells[index],{dx:0,dy:0});render()};
 function render(){
  for(const c of cells){
   const {left,top,fw,fh}=c;
-  ctx.drawImage(original,left,top,fw,fh,c.x,c.y,128,128)
+  ctx.drawImage(original,left,top*nativeHeight/512,fw,fh*nativeHeight/512,c.x,c.y,128,128)
  }
  for(const c of cells){const {x,y,w,h,img,color}=c;
  if(!img)continue;
@@ -184,20 +187,20 @@ function download(blob,name){const a=document.createElement('a');a.href=URL.crea
 function surface(w=512,h=512){
  const a=document.createElement('canvas');a.width=w;a.height=h;return a
 }
-function texture(size=512){
- const out=surface(size,size),g=out.getContext('2d'),k=size/512;
- if(size===512)g.drawImage(original,0,0);else{g.imageSmoothingQuality='high';g.drawImage(original,0,0,size,size)}g.imageSmoothingQuality='high';
+function texture(size=512,outHeight=heightFor(size,false)){
+ const out=surface(size,outHeight),g=out.getContext('2d'),k=size/512,ky=outHeight/512;
+ if(size===512&&outHeight===nativeHeight)g.drawImage(original,0,0);else{g.imageSmoothingQuality='high';g.drawImage(original,0,0,size,outHeight)}g.imageSmoothingQuality='high';
  for(const [i,c] of cells.entries()){
   if(!c.img)continue;
   const {left,top,fw,fh,img,color}=c,{dw,dh}=geometry(c);
   const [,,,,u,v,r,b]=uv[i];
-  const l=i%columns?Math.round(u*k):0,t=i>=columns?Math.round(v*k):0;
-  const right=i%columns===columns-1?size:Math.round(r*k),bottom=i>=columns*(rows-1)?size:Math.round(b*k);
+  const l=i%columns?Math.round(u*k):0,t=i>=columns?Math.round(v*ky):0;
+  const right=i%columns===columns-1?size:Math.round(r*k),bottom=i>=columns*(rows-1)?outHeight:Math.round(b*ky);
   const dx=(128-dw)/2+c.dx,dy=(128-dh)/2+c.dy;
   // Share integer boundaries between the photo and its reflected edges.
-  const x=Math.round(k*(left+dx*fw/128)),y=Math.round(k*(top+dy*fh/128));
+  const x=Math.round(k*(left+dx*fw/128)),y=Math.round(ky*(top+dy*fh/128));
   const w=Math.max(1,Math.round(k*(left+(dx+dw)*fw/128))-x);
-  const h=Math.max(1,Math.round(k*(top+(dy+dh)*fh/128))-y);
+  const h=Math.max(1,Math.round(ky*(top+(dy+dh)*fh/128))-y);
   function segments(pos,n,start,end,before,after){
    const parts=[[pos,1]];
    if(before&&pos>start)parts.push([pos,-1]);
@@ -232,8 +235,8 @@ function compensate(a){
  if(bottom<n)g.drawImage(out,0,bottom-1,n,1,0,bottom,n,n-bottom);
  return out
 }
-function result(n){const a=texture(n);return $("crop").value==="fix"?compensate(a):a}
-function updateAtlas(){$('atlas').getContext('2d').drawImage(result(512),0,0)}
+function result(n){return $("crop").value==="fix"?compensate(texture(n,n)):texture(n)}
+function updateAtlas(){const a=result(512);$('atlas').height=a.height;$('atlas').getContext('2d').drawImage(a,0,0)}
 $('preview').ontoggle=()=>{if($('preview').open)updateAtlas()};
 function resolution(){return Number($('resolution').value)||2048}
 function showSize(){
@@ -242,8 +245,12 @@ function showSize(){
  const width=Math.round(x1*k)-Math.round(x0*k),height=Math.round(y1*k)-Math.round(y0*k);
  $('reason').textContent=fix?'StatePic nutzt '+width+' × '+height+' px der Datei. '+(note[profile.calibration]||note.estimated):'Originaltextur für den direkten Austausch ohne StatePic-Zuschnitt.';
  if($('preview').open)updateAtlas();
- if($('dimensions'))$('dimensions').textContent=n+' × '+n+' px';
- $('detail').textContent='Pro Vorderseite ca. '+Math.round((fix?width/512:k)*(uv[0][2]-uv[0][0]))+' × '+Math.round((fix?height/512:k)*(uv[0][3]-uv[0][1]))+' px. Für mehr Details hochauflösende Einzelbilder einsetzen.'
+ if($('dimensions'))$('dimensions').textContent=n+' × '+heightFor(n,fix)+' px';
+ for(const option of Array.from($('resolution').options||[])){
+  const w=Number(option.value);
+  option.textContent=w+' × '+heightFor(w,fix)+(w===512&&(!fix||nativeHeight===512)?' · Original':'')
+ }
+ $('detail').textContent='Pro Vorderseite ca. '+Math.round((fix?width/512:k)*(uv[0][2]-uv[0][0]))+' × '+Math.round((fix?height/512:k*nativeHeight/512)*(uv[0][3]-uv[0][1]))+' px. Für mehr Details hochauflösende Einzelbilder einsetzen.'
 }
 $('crop').value=stored.crop||'fix';$('crop').onchange=showSize;$('resolution').value=stored.resolution||2048;$('resolution').onchange=showSize;showSize();
 
@@ -266,7 +273,7 @@ async function compact(source){
  for(;;){
   const n=canvas.width;
   const attempt=async q=>{
-   $('status').textContent='Prüfe '+n+' × '+n+' px bei '+q+' % Qualität …';
+   $('status').textContent='Prüfe '+n+' × '+canvas.height+' px bei '+q+' % Qualität …';
    const blob=await encode(canvas,'image/webp',q/100);
    return blob.size<byteLimit?{blob,n,q}:null
   };
@@ -282,8 +289,8 @@ async function compact(source){
    return best
   }
   if(n<=512)throw Error('size');
-  canvas=surface(n/2,n/2);
-  const g=canvas.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(source,0,0,n/2,n/2)
+  canvas=surface(n/2,canvas.height/2);
+  const g=canvas.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(source,0,0,canvas.width,canvas.height)
  }
 }
 $('save').onclick=async()=>{
@@ -296,7 +303,7 @@ $('save').onclick=async()=>{
   const {blob,n,q}=web?await compact(source):{blob:await encode(source,'image/png'),n:requested};
   if(web&&blob.size>=byteLimit)throw Error('size');
   download(blob,preset.filename+'.'+fmt);
-  $('status').textContent=fmt.toUpperCase()+' · '+n+' × '+n+' px · '+blob.size.toLocaleString('de-DE')+' Bytes'+(web?' · '+q+' % Qualität':'')+(n<requested?' · Auflösung für das 2-MB-Limit reduziert.':'')
+  $('status').textContent=fmt.toUpperCase()+' · '+n+' × '+Math.round(n*source.height/source.width)+' px · '+blob.size.toLocaleString('de-DE')+' Bytes'+(web?' · '+q+' % Qualität':'')+(n<requested?' · Auflösung für das 2-MB-Limit reduziert.':'')
  }catch(e){$('status').textContent=e.message==='format'&&web?'WebP-Export fehlgeschlagen. Bitte in Chrome oder Edge öffnen.':'Export fehlgeschlagen. Bitte eine kleinere Auflösung wählen.'}
  finally{controls.forEach(id=>$(id).disabled=false)}
 };
@@ -350,7 +357,7 @@ $('old').onchange=async e=>{
 };
 $('project').onclick=()=>{
  const root=document.documentElement.cloneNode(true);root.querySelectorAll('section button').forEach(b=>b.remove());
- const background=surface();background.getContext('2d').drawImage(original,0,0);
+ const background=surface(512,nativeHeight);background.getContext('2d').drawImage(original,0,0);
  const script=root.querySelector('#catalog');script.removeAttribute('src');
  script.textContent='const paintings='+JSON.stringify([{...preset,image:background.toDataURL()}]).replaceAll('<','\\u003c')+';';
  root.querySelector('#painting').replaceChildren();

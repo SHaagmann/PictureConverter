@@ -44,5 +44,17 @@ const paintings = [
     statePic: { rect: [0, 112, 512, 400], calibration: 'grid' },
     hint: 'Die Vorderseite zeigt das ganze Bild. Auf den Seiten wiederholen sich die jeweiligen Randstreifen (links, oben und unten ca. 4,4 %, rechts ca. 4,9 %).',
     uv: [[0, 0, 512, 512, 0, 0, 512, 512, 1]]
+  },
+  {
+    id: '138a',
+    name: 'Gemälde Donuts',
+    image: 'assets/138a.png',
+    filename: 'prop_rusty_d',
+    textureHeight: 256,
+    columns: 1,
+    rows: 1,
+    statePic: { rect: [0, 112, 512, 400], calibration: 'estimated' },
+    hint: 'Die Vorschau zeigt die Vorderseite im Querformat. Sie nutzt die linken 70 % der Textur. Beide Seiten greifen auf denselben schmalen Streifen rechts daneben zu.',
+    uv: [[0, 0, 358.0859375, 511.88671875, 0, 0, 512, 512, 1.400390625]]
   }
 ];
