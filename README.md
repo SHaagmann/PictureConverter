@@ -18,15 +18,9 @@ Die erste Vorlage **Gemälde 4 by 3 multicolored squares** verwendet die UV-Koor
 
 Klicke ins Feld „Gemälde“ und tippe einen Namen, eine Modell-ID, einen Texturnamen oder ein Raster wie `4x3` ein. Auch Wortteile in beliebiger Reihenfolge funktionieren, etwa `face girl`. Mit ↑ und ↓ navigierst du durch die Treffer, mit Enter öffnest du ein Gemälde und mit Esc schließt du die Liste. Die Suche verändert das aktuelle Bild erst nach der Auswahl.
 
-## Vorlagen im Spiel prüfen
-
-Suche nach **offen**, um die Vorlagen ohne bestätigten StatePic-Ausschnitt zu sehen. Nach einem erfolgreichen Test im Spiel kannst du „Von mir im Spiel geprüft“ ankreuzen. Das Häkchen lässt sich zurücknehmen und gilt nur für diesen Browser. Beim Löschen der Websitedaten geht es verloren.
-
-Für alle sichtbar ist der Prüfstand in `catalog.js`. Setze `statePic.calibration` nach dem Abgleich eines Messrasters auf `grid` oder nach einem bestätigten fertigen Motiv auf `ingame`. Passe bei Bedarf den Ausschnitt an und aktualisiere die Katalogversion in `index.html`.
-
 ## Bilder einsetzen
 
-PNG- und WebP-Downloads übernehmen den Gemäldenamen aus der Auswahl, etwa `Gemälde Donuts.webp`. Messraster erhalten den Zusatz ` - Messraster`. Für den direkten YTD-Import steht der interne Texturname im Katalog unter `filename`.
+PNG- und WebP-Downloads übernehmen den Gemäldenamen aus der Auswahl, etwa `Gemälde Donuts.webp`. Für den direkten YTD-Import steht der interne Texturname im Katalog unter `filename`.
 
 1. Gemälde und Startfeld wählen. Ein oder mehrere Bilder per Dateiauswahl oder Drag-and-drop einfügen. Die Reihenfolge läuft von links nach rechts und dann nach unten. Überzählige Dateien werden übersprungen.
 2. Fotos ziehen, mit den Pfeiltasten verschieben oder zoomen. Mit Umschalt gehen die Pfeiltasten in Zehnerschritten.
@@ -55,6 +49,10 @@ Lege eine PNG in der ursprünglichen Auflösung in `assets/` ab. Pro Gemälde ei
 Die ID muss eindeutig und dauerhaft sein. Mit `?painting=139a` öffnet sich die Vorlage direkt.
 
 Jedes Feld braucht eine Zeile in `uv`, von links oben nach rechts unten. Die ersten vier Werte geben links, oben, rechts und unten der Vorderseite an. Die nächsten vier beschreiben die Fläche inklusive Kanten. Beide Achsen werden auf 512 Einheiten normiert. Bei Abweichungen von 512 × 512 die tatsächlichen Maße in `textureWidth` und `textureHeight` angeben. Der letzte Wert ist die physische Breite geteilt durch die Höhe. Die aktuelle Darstellung unterstützt rechteckige Raster mit gleich ausgerichteten Flächen.
+
+## Schriftart
+
+Sora liegt lokal unter `fonts/`. Die [SIL Open Font License](fonts/OFL.txt) liegt bei.
 
 ## Betrieb
 

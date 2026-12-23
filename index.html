@@ -1,78 +1,159 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Picture Converter · StateV</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101114;color:#f5f5f7;font:16px/1.5 system-ui}main{max-width:936px;padding:24px;margin:4vh auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small{color:#ff7867;font:bold 13px monospace;letter-spacing:1.6px}h1{font-size:clamp(24px,4vw,36px);margin:4px 0 22px;letter-spacing:-1px}article{display:grid;grid-template-columns:minmax(0,512px) minmax(270px,1fr);gap:24px}section{position:relative;align-self:start}canvas{display:block;width:100%;background:#34353b}aside{background:#1b1d22;padding:22px;border-radius:14px;border:1px solid #34363c}button,select{font:inherit;font-weight:600;background:#303238;color:white;border:1px solid #43454a;border-radius:8px;cursor:pointer;padding:11px;width:100%}button:hover:enabled{filter:brightness(1.17)}button:disabled,select:disabled{opacity:.42;cursor:default}.primary{background:#ff705e;color:#171416;border:none}section button{position:absolute;background:transparent;border:0;border-radius:0;padding:0}section button:hover,section button:focus-visible,section .active{box-shadow:inset 0 0 0 2px #121212,inset 0 0 0 4px white}section .active:after{content:attr(data-id);background:#121212;color:white;position:absolute;top:3px;left:3px;font:700 13px monospace;padding:4px 7px}h2{margin:4px 0;font-size:23px}p,footer, label{font-size:14px;color:#b9bbc4}label{display:block;margin:20px 0 6px}input[type=color]{vertical-align:middle;width:44px;background:transparent;border:0}hr{border:0;border-top:1px solid #383a40;margin:20px 0}footer{margin-top:16px}footer button{width:auto;font-size:14px}#status{overflow-wrap:anywhere} @media(max-width:730px){article{grid-template-columns:1fr}main{max-width:560px;margin:0 auto;padding:16px}}
-section button.movable{cursor:grab;touch-action:none}section button.movable:active{cursor:grabbing}#sheet{height:auto;aspect-ratio:1.359/1}section{user-select:none}#zoom{width:100%;accent-color:#ff705e;margin:10px 0}#center{margin-bottom:10px}#percent{float:right}#tip{margin:8px 0 14px}
-details{padding:14px;background:#1b1d22;border-radius:10px}summary{cursor:pointer}details input{width:100%;accent-color:salmon}details button{margin-top:12px}details output{float:right}
+@font-face{font-family:Sora;src:url(fonts/sora.woff2) format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--red:#bd343e;--muted:#b4b3bd;--line:#ffffff1a;--mono:Consolas,monospace}
+*{box-sizing:border-box}
 [hidden]{display:none!important}
-.catalog{display:flex;align-items:center;gap:15px;margin-bottom:20px;background:#1b1d22;padding:12px 16px;border:1px solid #34363c;border-radius:12px}
-.catalog label{margin:0;font-weight:600}
-
-.picker{position:relative;min-width:0;flex:1;z-index:5}
-#painting{width:100%;background:#27292f;color:#fff;padding:12px 46px 12px 40px;border-radius:8px;font:inherit;border:1px solid #494b52;text-overflow:ellipsis}
-#painting:focus{outline:2px solid #ff7867}
-#painting::placeholder{color:#c3c4cf}
-.picker svg{position:absolute;top:15px;left:13px;color:#c3c4cf;pointer-events:none}
-#browse{position:absolute;right:2px;top:2px;width:42px;height:44px;background:transparent;border:0;padding:0;font-size:20px}
-#results{position:absolute;top:calc(100% + 6px);left:0;right:0;border:1px solid #494b52;background:#202126;border-radius:10px;overflow:hidden;box-shadow:0 12px 35px #0009}
-#hits{padding:9px 14px;color:#c3c4cf;font-size:13px}
+body{margin:0;color:#faf9fb;background:radial-gradient(ellipse at 29% 15%,#41171f55,transparent 54%),#0a0a0c;font:14px/1.5 Sora,system-ui,sans-serif;min-height:100vh}
+.wrap{width:min(1120px,93%);margin:auto}
+header{background:#0b0b0de6;border-bottom:1px solid var(--line)}
+.bar,.brand,.line,button,footer{display:flex;align-items:center;gap:10px}
+.bar{min-height:74px}
+.brand{font-size:19px;font-weight:750;margin-right:auto;gap:0;letter-spacing:-.7px}
+.brand span{color:#dc414c;font-weight:800;font-size:25px;transform:skew(-9deg)}
+.brand i{height:18px;border-left:1px solid #ffffff38;margin:0 18px}
+small,.cap,.under{font:600 12px var(--mono);letter-spacing:1.55px;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(34px,5.1vw,68px);font-weight:800;letter-spacing:-.055em;line-height:1.08;margin:34px 0}
+h1 span{color:#cb3844;margin-left:.07em}
+h2{font-size:20px;letter-spacing:-.65px;margin:0}
+article{display:grid;grid-template-columns:minmax(0,1.67fr) minmax(355px,1fr);align-items:start;gap:30px}
+.line{justify-content:space-between}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select,#painting,#color{cursor:pointer;background:#202025;border:1px solid #ffffff20;border-radius:11px;padding:0 13px;height:42px;width:100%;font-size:13px}
+button{border-radius:40px;font-weight:600;justify-content:center;line-height:1.25;transition:.15s}
+button:hover:enabled,select:hover:enabled{background-color:#303036}
+button:disabled,select:disabled,input:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid #fa7780;outline-offset:3px}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bar button{background:transparent;width:auto;padding:0 19px;height:39px;font-size:12px}
+#openProject{border-color:transparent;color:#dedde1}
+.workspace,.controls>div,.pair>div{min-width:0}
+.cap{margin:0;color:#eee}
+#library,.under{letter-spacing:.6px;text-transform:none;font-weight:400;font-size:13px}
+.picker{position:relative;margin:12px 0 18px;z-index:5}
+.picker>svg{position:absolute;top:17px;left:18px;color:#b9b8bf}
+#painting{height:52px;padding:0 48px;background:#151519;cursor:text;text-overflow:ellipsis;font-size:14px;font-weight:550}
+#browse{position:absolute;right:5px;top:5px;width:40px;background:transparent;border:0;font:22px system-ui;padding-bottom:8px}
+#results{position:absolute;top:calc(100% + 6px);width:100%;background:#151519;border:1px solid #39393e;border-radius:14px;box-shadow:0 20px 50px #000b;overflow:hidden}
+#hits,#matches [role=option]{padding:10px 15px}
+#hits{font-size:12px;color:var(--muted)}
 #matches{position:relative;max-height:min(350px,43vh);overflow-y:auto;overscroll-behavior:contain}
-#matches [role=option]{display:flex;align-items:center;gap:12px;padding:9px 12px;cursor:pointer;border-top:1px solid #35363c}
-#matches [aria-selected=true]{background:#473030;box-shadow:inset 3px 0 #ff7867}
-#matches [role=option]:hover{background:#393b42}
-#matches img{width:42px;height:42px;object-fit:cover;border-radius:5px}
-#matches small{display:block;font:600 12px system-ui;letter-spacing:normal;margin-top:3px}
-#review{margin:-8px 0 18px;font-size:14px}
-#review label{display:inline-block;margin:4px 0 0;cursor:pointer}
-#review input{accent-color:#ff7867;vertical-align:middle}
-#matches small,#review strong{color:#ffd184}
-#matches small.checked,#review strong.checked{color:#8edfc1}
-#matches span:last-child{margin-left:auto;color:#ccc;font:13px monospace;white-space:nowrap}
-@media(max-width:480px){#matches [role=option]{gap:7px;font-size:14px}#matches img{width:30px;height:30px}#matches span:last-child{font-size:11px}}
+#matches [role=option]{display:flex;gap:12px;align-items:center;cursor:pointer;border-top:1px solid var(--line)}
+#matches [aria-selected=true]{background:#40191e;box-shadow:inset 3px 0 var(--red)}
+#matches [role=option]:hover{background:#303036}
+#matches img{width:42px;height:42px;object-fit:cover;border-radius:6px}
+#matches span:last-child{margin-left:auto;font:12px var(--mono);white-space:nowrap;color:var(--muted)}
+.stage{background:radial-gradient(#ffffff12 1px,transparent 1px) 0 0/14px 14px,#121215;border:1px solid var(--line);border-radius:20px;padding:18px}
+#grid{position:relative;margin:auto;user-select:none;overflow:hidden;border-radius:6px;box-shadow:0 8px 26px #0007}
+canvas{display:block;width:100%;height:auto}
+section button{position:absolute;height:auto;display:block;padding:0;border:0;background:transparent;border-radius:0}
+section button:hover:enabled{background:#ffffff1c;box-shadow:inset 0 0 0 2px white}
+section .active,section .active:hover:enabled{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px var(--red)}
+section .active:after{content:attr(data-id);position:absolute;left:4px;top:4px;background:var(--red);font:700 12px var(--mono);padding:4px 8px;border-radius:0 0 7px 0}
+section button:only-child.active{box-shadow:none}
+section button:only-child:after{display:none}
+section button.movable{cursor:grab;touch-action:none}
+section button.movable:active{cursor:grabbing}
+.under{margin:14px 0}
+p,footer{font-size:13px;line-height:1.6;color:var(--muted)}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{font-size:13px;font-weight:550;cursor:pointer}
+details button,#atlas{margin:14px auto 0;max-width:480px}
+.panel{padding:22px 24px;border:1px solid var(--line);background:#131317;border-radius:22px}
+.panel+.panel{margin-top:16px}
+#number{color:#ff858e;background:#bd343e1c;border-radius:20px;padding:6px 11px;letter-spacing:.5px}
+.primary{min-height:47px;font-size:12px;letter-spacing:1.35px;text-transform:uppercase;font-weight:700;background:var(--red);border:none}
+.primary:hover:enabled{background:#d63e49}
+#pick{margin-top:16px;background:#fff;color:#16161a}
+#pick:hover:enabled{background:#e8e7ec}
+label{display:block;font-size:12px;color:#cccbd1;margin:14px 0 7px}
+.pair,.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.controls{grid-template-columns:1fr 56px}
+.swatch{margin-bottom:0}
+#color{display:block;margin-top:7px;padding:6px}
+#color::-webkit-color-swatch-wrapper{padding:0}
+#color::-webkit-color-swatch{border:none;border-radius:6px}
+#zoom{width:100%;accent-color:var(--red);margin:2px 0 13px;cursor:pointer}
+#percent{font-family:var(--mono)}
+#limit,#status{font-size:12px;overflow-wrap:anywhere}
+#status{margin-bottom:0;color:#ffc1c5}
+#status:empty{display:none}
+footer{padding:20px 0 28px;border-top:1px solid var(--line);margin-top:24px;font-size:12px}
+footer svg{width:14px}
+@media(max-width:950px){article{gap:18px}.panel{padding:18px}.stage{padding:12px}}
+@media(max-width:780px){
+.wrap{max-width:620px}article{grid-template-columns:100%;gap:10px}
+.brand i,.brand small{display:none}.bar{min-height:62px;gap:4px}
+.bar button{padding:0 9px;font-size:11px;gap:5px}
+h1{margin:25px 0}.picker{margin-bottom:12px}
+#matches [role=option]{font-size:12px;padding:9px;gap:7px}
+#matches span:last-child{font-size:10px}
+}
+@media(max-width:460px){.bar button svg{display:none}.panel{padding:16px}.pair button{font-size:12px;padding:0 6px;gap:5px}#painting{font-size:13px}.stage{padding:8px;border-radius:12px}#matches img{width:29px;height:29px}}
+@media(max-width:365px){.bar button{font-size:10px;padding:0 6px}.pair svg{display:none}h1{font-size:28px}}
 
-#dimensions{font:13px monospace;color:#c3c4cf}
-main{margin:1vh auto}aside{padding:18px}aside p{margin:7px 0 12px}
-aside label{margin-top:12px}details{margin:10px 0}details+br{display:none}
-#grid{overflow:hidden;border-radius:10px;box-shadow:0 6px 24px #0004}
-#status{color:#ffb1a6}#count{font-weight:bold}
-@media(min-width:731px){article>div{position:sticky;top:16px;align-self:start}}
-@media(max-width:550px){.catalog{display:block}.catalog label{display:block;margin-bottom:6px}main{padding:12px}}
+@media(min-width:781px) and (max-height:850px){
+.bar{min-height:60px}h1{font-size:48px;margin:17px 0}
+.panel{padding:14px 20px}.panel+.panel{margin-top:12px}
+h2{font-size:18px}label{margin-top:10px}
+.primary{min-height:42px}
+#pick{margin-top:10px}#limit{margin:8px 0}
+#zoom{margin-bottom:8px}
+}
+
 </style>
-<body><main>
-<header><small>STATEV &nbsp; / &nbsp; TEXTUREN</small><span id="dimensions">2048 × 2048 px</span></header>
-<h1>Picture Converter</h1>
-<div class="catalog"><label for="painting">Gemälde</label><div class="picker">
+<body>
+<header><div class="wrap bar">
+<div class="brand">State<span>V</span><i></i><small>Bildeditor</small></div>
+<input type="file" id="previous" hidden accept=".html">
+<button id="openProject" title="Bearbeitbares HTML-Projekt laden"><svg viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z"/></svg>Projekt öffnen</button>
+<button id="project" title="Bearbeitbare HTML-Kopie speichern" disabled><svg viewBox="0 0 24 24"><path d="M4 3h12l5 5v13H3V3zM8 3v6h8V3M8 21v-8h8v8"/></svg>Projekt speichern</button>
+</div></header>
+<main class="wrap">
+<h1>Picture <span>Converter.</span></h1>
+<noscript>Bitte aktiviere JavaScript für den Editor.</noscript>
+<p id="initial" role="status">Vorlage wird geladen …</p>
+<article hidden>
+<div class="workspace">
+<div class="line"><label for="painting" class="cap">Gemälde</label><small id="library"></small></div>
+<div class="picker">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
 <input type="text" id="painting" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Name, Modell-ID oder Textur suchen …">
 <button type="button" id="browse" tabindex="-1" aria-label="Gemäldeliste öffnen oder schließen">⌄</button>
 <div id="results" hidden><div id="hits" role="status"></div><div id="matches" role="listbox" aria-label="Suchergebnisse"></div></div>
-</div></div>
-<div id="review"><strong id="reviewStatus" aria-live="polite"></strong>
-<span id="reviewTip"></span><br>
-<label id="reviewLabel"><input type="checkbox" id="reviewed"> Von mir im Spiel geprüft · nur in diesem Browser</label></div>
-<noscript>Bitte aktiviere JavaScript für den Editor.</noscript>
-<p id="initial" role="status">Vorlage wird geladen …</p>
-<article hidden><div><section id="grid"><canvas id="sheet" width="512" height="384"></canvas></section>
-<p id="instructions">Wähle ein Feld und füge ein oder mehrere Bilder hinzu. Die Bilder werden ab diesem Feld zeilenweise verteilt. Du kannst sie auch direkt auf die Wand ziehen.</p>
-<details id="preview"><summary>Exportvorschau ansehen</summary><canvas id="atlas" width="512" height="512"></canvas><p id="modelHint">Die länglichen Motive erscheinen am Prop quadratisch.</p></details><br>
+</div>
+<div class="stage"><section id="grid"><canvas id="sheet" width="512" height="384"></canvas></section></div>
+<div class="line under"><span id="count"></span><span id="dimensions"></span></div>
+<p id="instructions">Wähle ein Feld oder ziehe Bilder direkt auf die Wand. Mehrere Bilder werden ab dem gewählten Feld der Reihe nach eingefügt.</p>
+<details id="preview"><summary>Exportvorschau</summary><canvas id="atlas" width="512" height="512"></canvas><p id="modelHint">Die länglichen Motive erscheinen im Spiel quadratisch.</p></details>
 <details id="legacy"><summary>Alte Vorlage importieren</summary><button id="importOld">Bisherige 512 × 512 PNG übernehmen</button><input id="old" type="file" accept="image/png" hidden>
-<p id="info" role="status">Nur für die erste Vorlage mit drei gleich hohen Reihen. Ersetzt alle zwölf Felder. Für weitere Änderungen speichere eine bearbeitbare Kopie.</p>
-</details><details><summary>Kalibrierung</summary><p>Das Messraster wird immer ohne Korrektur exportiert. Lade es bei StatePic hoch, um den sichtbaren Bereich im Spiel zu prüfen.</p><button id="test">Messraster als PNG</button></details></div>
-<aside><small id="number"></small><h2 id="size"></h2>
-<p>JPG, PNG oder WebP · Deine Fotos bleiben auf deinem Gerät.</p>
+<p id="info" role="status">Nur für die erste Vorlage mit drei gleich hohen Reihen. Ersetzt alle zwölf Felder.</p></details>
+</div>
+<aside>
+<div class="panel">
+<div class="line"><h2>Bild bearbeiten</h2><small id="number"></small></div>
 <input multiple hidden id="file" type="file" accept="image/png,image/jpeg,image/webp">
-<button id="pick" class="primary">Bilder auswählen</button>
-<label for="mode">Bildformat</label><select id="mode"><option>Ausfüllen & mittig zuschneiden</option><option>Ganzes Bild einpassen</option><option>Auf Feldgröße strecken</option></select>
-<label>Hintergrund <input id="color" type="color" value="#ffffff"></label>
-<label for="zoom">Zoom <output id="percent"></output></label>
+<button id="pick" class="primary"><svg viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/></svg><span id="pickText">Bilder auswählen</span></button>
+<div class="controls"><div><label for="mode">Bildausschnitt</label><select id="mode"><option>Ausfüllen & zuschneiden</option><option>Ganzes Bild einpassen</option><option>Auf Feldgröße strecken</option></select></div>
+<label class="swatch" title="Hintergrundfarbe">Farbe<input aria-label="Hintergrundfarbe" id="color" type="color" value="#ffffff"></label></div>
+<label for="zoom" class="line">Zoom <output id="percent"></output></label>
 <input id="zoom" type="range" min="50" max="400" step="1" value="100">
-<p id="tip">Eigenes Bild im Feld ziehen oder mit den Pfeiltasten verschieben. Freie Flächen zeigen die Hintergrundfarbe.</p>
-<button id="center">Bild zentrieren</button>
-<button id="reset">Original wiederherstellen</button>
-<hr><label for="crop">Ausgabe</label><select id="crop"><option value="fix">StatePic Upload</option><option value="normal">Original · direkt für YTD</option></select><p id="reason"></p><label for="resolution">Auflösung</label>
-<select id="resolution"><option value="512">512 × 512 · Original</option><option value="1024">1024 × 1024</option><option value="2048" selected>2048 × 2048</option><option value="4096">4096 × 4096</option></select>
-<p id="detail"></p><label for="format">Dateiformat</label><select id="format"><option value="webp">WebP · unter 2 MB</option><option value="png">PNG · ohne Größenlimit</option></select><p id="limit"></p><button id="save" class="primary">WebP herunterladen ↓</button><p id="status" role="status">Die Markierung bleibt nur in der Vorschau.</p></aside></article>
-<footer hidden><span id="count"></span><input type="file" id="previous" hidden accept=".html"><button id="openProject">Projekt öffnen</button><button id="project">Bearbeitbare Kopie speichern</button></footer></main>
-<script id="catalog" src="./catalog.js?v=wallart-ch02a-grid"></script>
+<div class="pair"><button id="center"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>Zentrieren</button>
+<button id="reset" title="Original wiederherstellen"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>Zurücksetzen</button></div>
+</div>
+<div class="panel">
+<h2>Export</h2>
+<label for="crop">Ausgabe</label><select id="crop"><option value="fix">StatePic Upload</option><option value="normal">Original · direkt für YTD</option></select>
+<div class="pair"><div><label for="resolution">Auflösung</label><select id="resolution"><option value="512">512</option><option value="1024">1024</option><option value="2048" selected>2048</option><option value="4096">4096</option></select></div>
+<div><label for="format">Dateiformat</label><select id="format"><option value="webp">WebP</option><option value="png">PNG</option></select></div></div>
+<p id="limit"></p>
+<button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 16v5h16v-5"/></svg><span id="saveText">WebP herunterladen</span></button>
+<p id="status" role="status"></p>
+</div></aside></article>
+<footer hidden><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Deine Bilder bleiben auf deinem Gerät.</footer>
+</main>
+
+<script id="catalog" src="./catalog.js?v=statev-1"></script>
 <script id="data" type="application/json">{}</script>
 <script>
 const $=id=>document.getElementById(id), ctx=$('sheet').getContext('2d'),
@@ -85,43 +166,6 @@ function normalize(value){
  return value.toLocaleLowerCase('de').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u')
   .normalize('NFD').replace(/\p{M}/gu,'').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 }
-// Personal checks never change the shared StatePic profile.
-const reviewKey=item=>'PictureConverter:review:'+item.id+':'+JSON.stringify([item.statePic,item.uv])
-const reviewed=new Set()
-for(const item of paintings){
- try{if(localStorage.getItem(reviewKey(item))==='1')reviewed.add(item.id)}catch{}
-}
-function isOpen(item){
- return !reviewed.has(item.id)&&!['grid','ingame'].includes(item.statePic?.calibration)
-}
-function reviewText(item){
- if(item.statePic?.calibration==='ingame')return 'Im Spiel bestätigt'
- if(reviewed.has(item.id))return 'Von mir geprüft'
- return item.statePic?.calibration==='grid'?'Mit Messraster geprüft':'Ungeprüft · StatePic offen'
-}
-function showReview(){
- const confirmed=preset.statePic?.calibration==='ingame'
- $('reviewLabel').hidden=confirmed
- $('reviewed').checked=reviewed.has(preset.id)
- $('reviewStatus').textContent=reviewText(preset)
- $('reviewStatus').classList.toggle('checked',!isOpen(preset))
- $('reviewTip').textContent=paintings.length>1?'Suche nach „offen“ für ungeprüfte Vorlagen.':''
-}
-$('reviewed').onchange=()=>{
- const checked=$('reviewed').checked
- try{
-  if(checked)localStorage.setItem(reviewKey(preset),'1')
-  else localStorage.removeItem(reviewKey(preset))
- }catch{
-  $('reviewed').checked=!checked
-  $('reviewTip').textContent='Der Browser konnte die Markierung nicht speichern.'
-  return
- }
- if(checked)reviewed.add(preset.id)
- else reviewed.delete(preset.id)
- showReview()
-}
-showReview()
 const searchIndex=paintings.map(item=>({
  item,
  keys:[item.id,item.stateV,item.model,item.filename,item.name].filter(Boolean).map(normalize),
@@ -130,7 +174,7 @@ const searchIndex=paintings.map(item=>({
 })).sort((a,b)=>a.title.localeCompare(b.title,'de',{numeric:true}))
 function searchPaintings(query){
  const q=normalize(query),words=q.split(' ')
- const results=searchIndex.filter(row=>words.every(word=>row.text.includes(word)||normalize(reviewText(row.item)).split(' ').includes(word)))
+ const results=searchIndex.filter(row=>words.every(word=>row.text.includes(word)))
  if(q){
   const rank=row=>row.keys.includes(q)||row.title===q?0:row.title.startsWith(q)?1:2
   results.sort((a,b)=>rank(a)-rank(b))
@@ -180,10 +224,6 @@ function setupPicker(){
    image.src=item.image
    const title=document.createElement('span'),meta=document.createElement('span')
    title.textContent=item.name
-   const badge=document.createElement('small')
-   badge.textContent=reviewText(item)
-   badge.classList.toggle('checked',!isOpen(item))
-   title.append(badge)
    meta.textContent=item.id+' · '+item.columns+'×'+item.rows
    row.append(image,title,meta)
    row.onmousedown=e=>e.preventDefault()
@@ -257,22 +297,24 @@ ctx.scale(previewScale,previewScale);
 if(preset.hint)$('modelHint').textContent=preset.hint;
 if(uv.length===1){
  $('file').multiple=false;
- $('pick').textContent='Bild auswählen';
- $('instructions').textContent='Ziehe dein Bild auf das Gemälde oder nutze „Bild auswählen“. '+(preset.hint||'')
+ $('pickText').textContent='Bild auswählen';
+ $('instructions').textContent='Ziehe dein Bild auf die Vorlage. Anschließend kannst du es verschieben und zoomen.'
 }
-sheet.style.aspectRatio=String(columns*uv[0][8]/rows);
-const baseX=[0,130,256,381,512],X=[0,128,256,384,512],oldY=[0,172,340,512],Y=[0,128,256,384],cells=[],original=new Image();
+const aspectRatio=columns*uv[0][8]/rows;
+sheet.style.aspectRatio=String(aspectRatio);
+$('grid').style.maxWidth=Math.round(575*aspectRatio)+'px';
+$('library').textContent=paintings.length>1?paintings.length+' Vorlagen':'Gespeichertes Projekt';
+const baseX=[0,130,256,381,512],oldY=[0,172,340,512],cells=[],original=new Image();
 let index=0;
 function select(i){
  index=i;const c=cells[i];
  cells.forEach((v,j)=>v.btn.classList.toggle('active',i===j));
- $('number').textContent='FELD '+c.btn.dataset.id+' / '+uv.length;
- $('size').textContent=(c.fw*nativeWidth/512).toFixed(1)+' × '+(c.fh*nativeHeight/512).toFixed(1)+' UV-Pixel';
+ $('number').textContent=uv.length===1?'EINZELBILD':'FELD '+c.btn.dataset.id+' / '+uv.length;
  $('mode').selectedIndex=c.mode;$('color').value=c.color;
  for(const id of ['reset','mode','color','zoom','center'])$(id).disabled=!c.img;
  $('zoom').value=c.zoom;$('percent').textContent=c.zoom+' %';
  cells.forEach(v=>v.btn.classList.toggle('movable',!!v.img));
- $('count').textContent=cells.filter(v=>v.img).length+' von '+cells.length+' ersetzt';
+ $('count').textContent=uv.length===1?(c.img?'Eigenes Bild':'Originalmotiv'):cells.filter(v=>v.img).length+' von '+cells.length+' ersetzt';
 }
 function geometry(c){
  const {mode,img,w,h,zoom,aspect}=c,scale=(mode===0?Math.max:Math.min)(w*aspect/img.width,h/img.height);
@@ -441,25 +483,21 @@ function updateAtlas(){const a=result(512);$('atlas').height=a.height;$('atlas')
 $('preview').ontoggle=()=>{if($('preview').open)updateAtlas()};
 function resolution(){return Number($('resolution').value)||2048}
 function showSize(){
- const n=resolution(),k=n/512,fix=$('crop').value==='fix';
- const note={grid:'Mit Messraster abgeglichen.',ingame:'Im Spiel bestätigt.',estimated:'Standardwert, noch nicht im Spiel bestätigt.'};
- const width=Math.round(x1*k)-Math.round(x0*k),height=Math.round(y1*k)-Math.round(y0*k);
- $('reason').textContent=fix?'StatePic nutzt '+width+' × '+height+' px der Datei. '+(note[profile.calibration]||note.estimated):'Originaltextur für den direkten Austausch ohne StatePic-Zuschnitt.';
+ const n=resolution(),fix=$('crop').value==='fix';
  if($('preview').open)updateAtlas();
  if($('dimensions'))$('dimensions').textContent=n+' × '+heightFor(n,fix)+' px';
  for(const option of Array.from($('resolution').options||[])){
   const w=Number(option.value);
   option.textContent=w+' × '+heightFor(w,fix)+(w===nativeWidth&&(!fix||nativeHeight===nativeWidth)?' · Original':'')
  }
- $('detail').textContent='Pro Vorderseite ca. '+Math.round((fix?width/512:k)*(uv[0][2]-uv[0][0]))+' × '+Math.round((fix?height/512:k*atlasHeight/512)*(uv[0][3]-uv[0][1]))+' px. Für mehr Details hochauflösende Einzelbilder einsetzen.'
 }
 $('crop').value=stored.crop||'fix';$('crop').onchange=showSize;$('resolution').value=stored.resolution||2048;$('resolution').onchange=showSize;showSize();
 
 function setFormat(fmt){
  const web=fmt!=='png';
  $('format').value=web?'webp':'png';
- $('limit').textContent=web?'Die Qualität wird automatisch angepasst. Falls nötig, wird die Auflösung in Stufen reduziert.':'Verlustfrei. Die Datei kann größer als 2 MB werden.';
- $('save').textContent=(web?'WebP':'PNG')+' herunterladen ↓'
+ $('limit').textContent=web?'Unter 2 MB durch automatische Komprimierung.':'Verlustfrei. Die Datei kann größer als 2 MB werden.';
+ $('saveText').textContent=(web?'WebP':'PNG')+' herunterladen'
 }
 setFormat(stored.format);
 $('format').onchange=()=>setFormat($('format').value);
@@ -529,17 +567,6 @@ $('previous').onchange=async e=>{
  showSize();render();$('status').textContent='Projekt geladen.'
  }catch{$('status').textContent='Bitte eine bearbeitbare HTML-Kopie aus dem Editor auswählen.'}
 };
-$('test').onclick=()=>{
- const out=surface(),g=out.getContext('2d');
- g.font='bold 11px monospace';g.textAlign='center';g.textBaseline='middle';
- for(let i=0;i<4;i++)for(let y=0;y<=512;y+=16){
- let x=X[i];g.fillStyle=['#11305b','#1c564d','#643841','#483063'][i];g.fillRect(x,y-8,X[i+1]-x,16);
- g.fillStyle='#fff';g.fillRect(x+4,y,X[i+1]-x-8,1);g.fillStyle='#111';g.fillRect(x+31,y-7,65,15);
- g.fillStyle='#fff';g.fillText((i+1)+' / '+y,x+63,y)
- }
- out.toBlob(b=>download(b,preset.name+' - Messraster.png'))
-};
-$('importOld').onclick=()=>$('old').click();
 $('old').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value='';
  const url=URL.createObjectURL(file);
@@ -563,7 +590,7 @@ $('project').onclick=()=>{
  script.textContent='const paintings='+JSON.stringify([{...preset,image:background.toDataURL()}]).replaceAll('<','\\u003c')+';';
  root.querySelector('#matches').replaceChildren();root.querySelector('#results').hidden=true;
  root.querySelector('#data').textContent=JSON.stringify({painting:preset.id,format:$('format').value,crop:$('crop').value,resolution:resolution(),...cells.map(c=>c.img?{url:c.img.src,dx:c.dx,dy:c.dy,zoom:c.zoom,mode:c.mode,color:c.color}:null)});
- root.querySelector('#save').disabled=false;root.querySelector('#project').disabled=false;root.querySelector('#status').textContent='Die Markierung bleibt nur in der Vorschau.';
+ root.querySelector('#save').disabled=false;root.querySelector('#project').disabled=false;root.querySelector('#status').textContent='';
  download(new Blob(['<!doctype html>',root.outerHTML],{type:'text/html'}),'GTA-'+preset.id+'-Projekt.html')
 }
 </script></body></html>

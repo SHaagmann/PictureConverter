@@ -47,7 +47,7 @@ Bei 11a und bei 18a/49a berücksichtigt `orientation` die Drehung bzw. Spiegelun
 
 Die ersten Exporte zeigten ganze Porträts über mehrere Reihen. Der Vergleich von Textur und Spiel ergab eine sichtbare Höhe von rund 56,3 %. Das entspricht dem mittigen 16:9-Ausschnitt einer quadratischen Datei. Die genaue Stelle des Beschnitts im Upload-Prozess ist unbekannt.
 
-1. Unkorrigiertes Messraster aus „Kalibrierung“ hochladen und auf dem Prop ablesen. Die vier Farbspalten sind je 128 Einheiten breit. Die Zahlen markieren Y in 16er-Schritten.
+1. Für interne Tests ein vorhandenes unkorrigiertes Messraster hochladen und auf dem Prop ablesen. Die vier Farbspalten sind je 128 Einheiten breit. Die Zahlen markieren Y in 16er-Schritten.
 2. Sichtbare Grenzen mit den UVs vergleichen. Wenn ein Modell nur einen Teil der Textur zeigt, diesen Effekt nicht doppelt kompensieren. Bei Donuts fehlt die vierte Spalte durch die Geometrie.
 3. `statePic.rect` gibt die Grenzen bezogen auf die gesamte quadratische Upload-Datei an. Für die fünf ursprünglich geprüften Vorlagen gilt `[0,112,512,400]`. Bei 2048 × 2048 ergibt das Y 448 bis 1600 mit exklusiver Untergrenze. `compensate()` passt die gesamte Textur einmal in diese Fläche ein und verlängert die äußeren Pixel bis zum Dateirand.
 4. Ohne Bildbeleg zunächst `estimated` verwenden. Nach Abgleich eines Rasters `grid`, nach bestätigtem fertigem Motiv im Spiel `ingame`. Neue abweichende Werte nur im betroffenen Profil ändern.
@@ -60,4 +60,4 @@ Die ersten Exporte zeigten ganze Porträts über mehrere Reihen. Der Vergleich v
 - Im Browser die Größen 512, 1024, 2048 und 4096 prüfen. Ein Kreis und vier verschiedenfarbige Ecken zeigen Streckung und falsche Orientierung. Auf der Bilderwand nur ein Feld tauschen und Nachbarfelder kontrollieren.
 - Die WebP-Datei muss kleiner als 2.000.000 Bytes bleiben. `compact()` prüft die tatsächliche Blob-Größe, passt die Qualität an und halbiert bei Bedarf die Auflösung. PNG hat kein Limit. Dateinamen folgen dem sichtbaren Titel, zum Beispiel `Gemälde Girl Face.webp`. `filename` ist die technische Materialbezeichnung.
 - Projekt speichern, offline wieder öffnen und in die aktuelle Website importieren. Auch nach einem Wechsel der Vorlage müssen ID und Bilder korrekt zugeordnet sein.
-- GitHub Pages nutzt `main` und das Stammverzeichnis. Änderungen am Katalog brauchen eine neue Versionskennung im Script-Tag. Bei der Live-Prüfung auf den abgeschlossenen Deployment-Job, die ausgewählte Vorlage, den Dateinamen und die Kalibrierungsanzeige achten.
+- GitHub Pages nutzt `main` und das Stammverzeichnis. Änderungen am Katalog brauchen eine neue Versionskennung im Script-Tag. Bei der Live-Prüfung auf den abgeschlossenen Deployment-Job, die ausgewählte Vorlage, den Dateinamen und das Ausgabeformat achten.

@@ -13,6 +13,9 @@ const code = html.split('<script>')[1].split('</script>')[0];
 
 test('editor syntax and catalog identities',()=>{
   new Function(code);
+  assert.doesNotMatch(html,/id="(?:review|reviewed|reviewStatus|test)"|Messraster als PNG|reviewText\(/);
+  assert.match(html,/id="save"/);
+  assert.match(html,/id="preview"/);
   assert(entries.length);
   for (const key of ['id','name','image','stateV','model']) {
     assert.equal(new Set(entries.map(p=>p[key])).size,entries.length,key);
