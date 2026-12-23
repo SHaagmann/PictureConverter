@@ -12,7 +12,7 @@ Die erste Vorlage **Gemälde 4 by 3 multicolored squares** verwendet die UV-Koor
 
 1. Gemälde und Startfeld wählen. Ein oder mehrere Bilder per Dateiauswahl oder Drag-and-drop einfügen. Die Reihenfolge läuft von links nach rechts und dann nach unten. Überzählige Dateien werden übersprungen.
 2. Fotos ziehen, mit den Pfeiltasten verschieben oder zoomen. Mit Umschalt gehen die Pfeiltasten in Zehnerschritten.
-3. Für den getesteten StateV-Upload den 16:9-Ausgleich aktiv lassen. Für einen direkten Texturtausch ohne Beschnitt „Original“ wählen.
+3. Für StatePic „Für StatePic Uload“ aktiv lassen. Der Editor berücksichtigt automatisch das Profil des gewählten Gemäldes. Für einen direkten Texturtausch ohne Beschnitt „Original“ wählen.
 4. WebP bleibt unter 2.000.000 Bytes. Wenn die Kompression allein nicht reicht, sinkt die Auflösung in Stufen. PNG hat kein Größenlimit.
 
 ## Weitere Vorlagen
@@ -27,15 +27,25 @@ Lege eine quadratische PNG mit 512 × 512 Pixeln in `assets/` ab. Pro Gemälde e
   filename: 'texture_name',
   columns: 1,
   rows: 1,
-  crop: 'normal',
+  statePic: { rect: [0, 112, 512, 400], calibration: 'estimated' },
   uv: [[0, 0, 512, 512, 0, 0, 512, 512, 1]]
 }
 ```
 
-Die ID muss eindeutig und dauerhaft sein. Mit `?painting=139a` öffnet sich die Vorlage direkt. Für den mittigen 16:9-Beschnitt gilt `crop: 'fix'`.
+Die ID muss eindeutig und dauerhaft sein. Mit `?painting=139a` öffnet sich die Vorlage direkt.
 
 Jedes Feld braucht eine Zeile in `uv`, von links oben nach rechts unten. Die ersten vier Werte geben links, oben, rechts und unten der Vorderseite an. Die nächsten vier beschreiben die Fläche inklusive Kanten. Alle Werte beziehen sich auf 512 Pixel. Der letzte Wert ist die physische Breite geteilt durch die Höhe. Die aktuelle Darstellung unterstützt rechteckige Raster mit gleich ausgerichteten Flächen.
 
 ## Betrieb
 
 GitHub Pages veröffentlicht den Ordner `/ (root)` aus `main`. Kein Build erforderlich. Lokal im Projektordner `python -m http.server 8000` ausführen und [localhost:8000](http://localhost:8000/) öffnen.
+
+## StatePic pro Gemälde
+
+Die Werte in `statePic.rect` beschreiben den sichtbaren Ausschnitt als [links, oben, rechts, unten] auf einer 512er Referenz. Rechts und unten sind exklusive Grenzen. Der Export passt die gesamte Textur einmal in dieses Rechteck ein. Die UV-Koordinaten des Modells bleiben unverändert.
+
+- 115a · Bam - Wasted · Messraster von Y 112 bis 400 (`grid`).
+- 139a · 4 × 3 · Der mittige Ausschnitt wurde im Spiel bestätigt (`ingame`).
+- 10a · Cat Hat Vigorous · Messraster von Y 112 bis 400 (`grid`).
+
+Neue Vorlagen starten mit dem mittigen 16:9-Ausschnitt. Für abweichende Zuschnitte das unkorrigierte Messraster hochladen, die sichtbaren Grenzen in der Vorlage hinterlegen und die Katalogversion erhöhen. Bei einem direkten YTD-Tausch bleibt der Modus „Original“ unverändert.

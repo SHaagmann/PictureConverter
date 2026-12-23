@@ -26,7 +26,7 @@ aside label{margin-top:12px}details{margin:10px 0}details+br{display:none}
 <details id="preview"><summary>Exportvorschau ansehen</summary><canvas id="atlas" width="512" height="512"></canvas><p id="modelHint">Die länglichen Motive erscheinen am Prop quadratisch.</p></details><br>
 <details id="legacy"><summary>Alte Vorlage importieren</summary><button id="importOld">Bisherige 512 × 512 PNG übernehmen</button><input id="old" type="file" accept="image/png" hidden>
 <p id="info" role="status">Nur für die erste Vorlage mit drei gleich hohen Reihen. Ersetzt alle zwölf Felder. Für weitere Änderungen speichere eine bearbeitbare Kopie.</p>
-</details><details><summary>Kalibrierung</summary><p>Für einen Vergleich im Spiel kannst du die Texturkoordinaten als Raster exportieren.</p><button id="test">Messraster als PNG</button></details></div>
+</details><details><summary>Kalibrierung</summary><p>Das Messraster wird immer ohne Korrektur exportiert. Lade es bei StatePic hoch, um den sichtbaren Bereich im Spiel zu prüfen.</p><button id="test">Messraster als PNG</button></details></div>
 <aside><small id="number"></small><h2 id="size"></h2>
 <p>JPG, PNG oder WebP · Deine Fotos bleiben auf deinem Gerät.</p>
 <input multiple hidden id="file" type="file" accept="image/png,image/jpeg,image/webp">
@@ -38,11 +38,11 @@ aside label{margin-top:12px}details{margin:10px 0}details+br{display:none}
 <p id="tip">Eigenes Bild im Feld ziehen oder mit den Pfeiltasten verschieben. Freie Flächen zeigen die Hintergrundfarbe.</p>
 <button id="center">Bild zentrieren</button>
 <button id="reset">Original wiederherstellen</button>
-<hr><label for="crop">Ausgabe</label><select id="crop"><option value="fix">16:9-Zuschnitt ausgleichen</option><option value="normal">Original · direkt für YTD</option></select><p id="reason"></p><label for="resolution">Auflösung</label>
+<hr><label for="crop">Ausgabe</label><select id="crop"><option value="fix">Für StatePic Uload</option><option value="normal">Original · direkt für YTD</option></select><p id="reason"></p><label for="resolution">Auflösung</label>
 <select id="resolution"><option value="512">512 × 512 · Original</option><option value="1024">1024 × 1024</option><option value="2048" selected>2048 × 2048</option><option value="4096">4096 × 4096</option></select>
 <p id="detail"></p><label for="format">Dateiformat</label><select id="format"><option value="webp">WebP · unter 2 MB</option><option value="png">PNG · ohne Größenlimit</option></select><p id="limit"></p><button id="save" class="primary">WebP herunterladen ↓</button><p id="status" role="status">Die Markierung bleibt nur in der Vorschau.</p></aside></article>
 <footer hidden><span id="count"></span><input type="file" id="previous" hidden accept=".html"><button id="openProject">Projekt öffnen</button><button id="project">Bearbeitbare Kopie speichern</button></footer></main>
-<script id="catalog" src="./catalog.js?v=115a-1"></script>
+<script id="catalog" src="./catalog.js?v=statepic-1"></script>
 <script id="data" type="application/json">{}</script>
 <script>
 const $=id=>document.getElementById(id), ctx=$('sheet').getContext('2d'),
@@ -214,12 +214,22 @@ function texture(size=512){
  }
  return out
 }
+// StatePic samples a subrectangle after upload. Fit the complete UV atlas
+// into those bounds once, then extend the edge pixels to avoid seams.
+const profile=preset.statePic ?? {rect:[0,112,512,400], calibration:'estimated'};
+const [x0,y0,x1,y1]=profile.rect;
+if(![x0,y0,x1,y1].every(Number.isFinite)||x0<0||y0<0||x1>512||y1>512||x1<=x0||y1<=y0)
+ throw Error('Ungültiger StatePic-Ausschnitt für '+preset.name);
 function compensate(a){
- const n=a.width,h=n*9/16,y=(n-h)/2,out=surface(n,n),g=out.getContext('2d')
- g.imageSmoothingQuality='high'
- g.drawImage(a,0,y,n,h)
- g.drawImage(out,0,y,n,1,0,0,n,y)
- g.drawImage(out,0,y+h-1,n,1,0,y+h,n,y)
+ const n=a.width,out=surface(n,n),g=out.getContext('2d');
+ const [x,y,right,bottom]=profile.rect.map(v=>Math.round(n*v/512));
+ const w=right-x,h=bottom-y;
+ g.imageSmoothingQuality='high';
+ g.drawImage(a,x,y,w,h);
+ if(x)g.drawImage(out,x,y,1,h,0,y,x,h);
+ if(right<n)g.drawImage(out,right-1,y,1,h,right,y,n-right,h);
+ if(y)g.drawImage(out,0,y,n,1,0,0,n,y);
+ if(bottom<n)g.drawImage(out,0,bottom-1,n,1,0,bottom,n,n-bottom);
  return out
 }
 function result(n){const a=texture(n);return $("crop").value==="fix"?compensate(a):a}
@@ -228,12 +238,14 @@ $('preview').ontoggle=()=>{if($('preview').open)updateAtlas()};
 function resolution(){return Number($('resolution').value)||2048}
 function showSize(){
  const n=resolution(),k=n/512,fix=$('crop').value==='fix';
- $('reason').textContent=fix?'Für mittigen 16:9-Beschnitt. Die Balken oben und unten werden beim Zuschnitt entfernt.':'Für quadratische Texturen ohne nachträglichen Zuschnitt.';
+ const note={grid:'Mit Messraster abgeglichen.',ingame:'Im Spiel bestätigt.',estimated:'Standardwert, noch nicht im Spiel bestätigt.'};
+ const width=Math.round(x1*k)-Math.round(x0*k),height=Math.round(y1*k)-Math.round(y0*k);
+ $('reason').textContent=fix?'StatePic nutzt '+width+' × '+height+' px der Datei. '+(note[profile.calibration]||note.estimated):'Originaltextur für den direkten Austausch ohne StatePic-Zuschnitt.';
  if($('preview').open)updateAtlas();
  if($('dimensions'))$('dimensions').textContent=n+' × '+n+' px';
- $('detail').textContent='Pro Vorderseite ca. '+Math.round(k*(uv[0][2]-uv[0][0]))+' × '+Math.round(k*(uv[0][3]-uv[0][1])*(fix?9/16:1))+' px. Für mehr Details hochauflösende Einzelbilder einsetzen.'
+ $('detail').textContent='Pro Vorderseite ca. '+Math.round((fix?width/512:k)*(uv[0][2]-uv[0][0]))+' × '+Math.round((fix?height/512:k)*(uv[0][3]-uv[0][1]))+' px. Für mehr Details hochauflösende Einzelbilder einsetzen.'
 }
-$('crop').value=stored.crop||preset.crop||'normal';$('crop').onchange=showSize;$('resolution').value=stored.resolution||2048;$('resolution').onchange=showSize;showSize();
+$('crop').value=stored.crop||'fix';$('crop').onchange=showSize;$('resolution').value=stored.resolution||2048;$('resolution').onchange=showSize;showSize();
 
 function setFormat(fmt){
  const web=fmt!=='png';

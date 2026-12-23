@@ -7,7 +7,7 @@ const paintings = [
     filename: 'prop_gtabrands_d',
     columns: 4,
     rows: 3,
-    crop: 'fix',
+    statePic: { rect: [0, 112, 512, 400], calibration: 'ingame' },
     uv: [
       [8.609375,8.515625,126.625,167.59375,0.7734375,0.53125,130.2890625,171.703125,1.0194805],
       [134.2265625,8.515625,252.234375,167.59375,130.2890625,0.53125,255.4921875,171.703125,1.0205628],
@@ -30,7 +30,7 @@ const paintings = [
     filename: 'prop_prbg_d',
     columns: 1,
     rows: 1,
-    crop: 'fix',
+    statePic: { rect: [0, 112, 512, 400], calibration: 'grid' },
     hint: 'Die ganze Textur bildet die quadratische Vorderseite. Alle vier Seiten zeigen zusätzlich die unteren 5,3 % deines Motivs.',
     uv: [[0, 0, 512, 512, 0, 0, 512, 512, 1]]
   },
@@ -41,7 +41,7 @@ const paintings = [
     filename: 'prop_popart3_d',
     columns: 1,
     rows: 1,
-    crop: 'fix',
+    statePic: { rect: [0, 112, 512, 400], calibration: 'grid' },
     hint: 'Die Vorderseite zeigt das ganze Bild. Auf den Seiten wiederholen sich die jeweiligen Randstreifen (links, oben und unten ca. 4,4 %, rechts ca. 4,9 %).',
     uv: [[0, 0, 512, 512, 0, 0, 512, 512, 1]]
   }
