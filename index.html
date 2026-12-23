@@ -1,0 +1,340 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Picture Converter · StateV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101114;color:#f5f5f7;font:16px/1.5 system-ui}main{max-width:936px;padding:24px;margin:4vh auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small{color:#ff7867;font:bold 13px monospace;letter-spacing:1.6px}h1{font-size:clamp(24px,4vw,36px);margin:4px 0 22px;letter-spacing:-1px}article{display:grid;grid-template-columns:minmax(0,512px) minmax(270px,1fr);gap:24px}section{position:relative;align-self:start}canvas{display:block;width:100%;background:#34353b}aside{background:#1b1d22;padding:22px;border-radius:14px;border:1px solid #34363c}button,select{font:inherit;font-weight:600;background:#303238;color:white;border:1px solid #43454a;border-radius:8px;cursor:pointer;padding:11px;width:100%}button:hover:enabled{filter:brightness(1.17)}button:disabled,select:disabled{opacity:.42;cursor:default}.primary{background:#ff705e;color:#171416;border:none}section button{position:absolute;background:transparent;border:0;border-radius:0;padding:0}section button:hover,section button:focus-visible,section .active{box-shadow:inset 0 0 0 2px #121212,inset 0 0 0 4px white}section .active:after{content:attr(data-id);background:#121212;color:white;position:absolute;top:3px;left:3px;font:700 13px monospace;padding:4px 7px}h2{margin:4px 0;font-size:23px}p,footer, label{font-size:14px;color:#b9bbc4}label{display:block;margin:20px 0 6px}input[type=color]{vertical-align:middle;width:44px;background:transparent;border:0}hr{border:0;border-top:1px solid #383a40;margin:20px 0}footer{margin-top:16px}footer button{width:auto;font-size:14px}#status{overflow-wrap:anywhere} @media(max-width:730px){article{grid-template-columns:1fr}main{max-width:560px;margin:0 auto;padding:16px}}
+section button.movable{cursor:grab;touch-action:none}section button.movable:active{cursor:grabbing}#sheet{height:auto;aspect-ratio:1.359/1}section{user-select:none}#zoom{width:100%;accent-color:#ff705e;margin:10px 0}#center{margin-bottom:10px}#percent{float:right}#tip{margin:8px 0 14px}
+details{padding:14px;background:#1b1d22;border-radius:10px}summary{cursor:pointer}details input{width:100%;accent-color:salmon}details button{margin-top:12px}details output{float:right}
+[hidden]{display:none!important}
+.catalog{display:flex;align-items:center;gap:15px;margin-bottom:20px;background:#1b1d22;padding:12px 16px;border:1px solid #34363c;border-radius:12px}
+.catalog label{margin:0;font-weight:600}
+.catalog select{min-width:0}
+#dimensions{font:13px monospace;color:#c3c4cf}
+main{margin:1vh auto}aside{padding:18px}aside p{margin:7px 0 12px}
+aside label{margin-top:12px}details{margin:10px 0}details+br{display:none}
+#grid{overflow:hidden;border-radius:10px;box-shadow:0 6px 24px #0004}
+#status{color:#ffb1a6}#count{font-weight:bold}
+@media(min-width:731px){article>div{position:sticky;top:16px;align-self:start}}
+@media(max-width:550px){.catalog{display:block}.catalog label{display:block;margin-bottom:6px}main{padding:12px}}
+</style>
+<body><main>
+<header><small>STATEV &nbsp; / &nbsp; TEXTUREN</small><span id="dimensions">2048 × 2048 px</span></header>
+<h1>Picture Converter</h1>
+<div class="catalog"><label for="painting">Gemälde</label><select id="painting"></select></div>
+<noscript>Bitte aktiviere JavaScript für den Editor.</noscript>
+<p id="initial" role="status">Vorlage wird geladen …</p>
+<article hidden><div><section id="grid"><canvas id="sheet" width="512" height="384"></canvas></section>
+<p>Wähle ein Feld und füge ein oder mehrere Bilder hinzu. Die Bilder werden ab diesem Feld zeilenweise verteilt. Du kannst sie auch direkt auf die Wand ziehen.</p>
+<details id="preview"><summary>Textur mit Kanten ansehen</summary><canvas id="atlas" width="512" height="512"></canvas><p>Die länglichen Motive erscheinen am Prop quadratisch.</p></details><br>
+<details id="legacy"><summary>Alte Vorlage importieren</summary><button id="importOld">Bisherige 512 × 512 PNG übernehmen</button><input id="old" type="file" accept="image/png" hidden>
+<p id="info" role="status">Nur für die erste Vorlage mit drei gleich hohen Reihen. Ersetzt alle zwölf Felder. Für weitere Änderungen speichere eine bearbeitbare Kopie.</p>
+</details><details><summary>Kalibrierung</summary><p>Für einen Vergleich im Spiel kannst du die Texturkoordinaten als Raster exportieren.</p><button id="test">Messraster als PNG</button></details></div>
+<aside><small id="number"></small><h2 id="size"></h2>
+<p>JPG, PNG oder WebP · Deine Fotos bleiben auf deinem Gerät.</p>
+<input multiple hidden id="file" type="file" accept="image/png,image/jpeg,image/webp">
+<button id="pick" class="primary">Bilder auswählen</button>
+<label for="mode">Bildformat</label><select id="mode"><option>Ausfüllen & mittig zuschneiden</option><option>Ganzes Bild einpassen</option><option>Auf Feldgröße strecken</option></select>
+<label>Hintergrund <input id="color" type="color" value="#ffffff"></label>
+<label for="zoom">Zoom <output id="percent"></output></label>
+<input id="zoom" type="range" min="50" max="400" step="1" value="100">
+<p id="tip">Eigenes Bild im Feld ziehen oder mit den Pfeiltasten verschieben. Freie Flächen zeigen die Hintergrundfarbe.</p>
+<button id="center">Bild zentrieren</button>
+<button id="reset">Original wiederherstellen</button>
+<hr><label for="crop">Ausgabe</label><select id="crop"><option value="fix">16:9-Zuschnitt ausgleichen</option><option value="normal">Original · direkt für YTD</option></select><p id="reason"></p><label for="resolution">Auflösung</label>
+<select id="resolution"><option value="512">512 × 512 · Original</option><option value="1024">1024 × 1024</option><option value="2048" selected>2048 × 2048</option><option value="4096">4096 × 4096</option></select>
+<p id="detail"></p><label for="format">Dateiformat</label><select id="format"><option value="webp">WebP · unter 2 MB</option><option value="png">PNG · ohne Größenlimit</option></select><p id="limit"></p><button id="save" class="primary">WebP herunterladen ↓</button><p id="status" role="status">Die Markierung bleibt nur in der Vorschau.</p></aside></article>
+<footer hidden><span id="count"></span><input type="file" id="previous" hidden accept=".html"><button id="openProject">Projekt öffnen</button><button id="project">Bearbeitbare Kopie speichern</button></footer></main>
+<script id="catalog" src="./catalog.js"></script>
+<script id="data" type="application/json">{}</script>
+<script>
+const $=id=>document.getElementById(id), ctx=$('sheet').getContext('2d'),
+ stored=JSON.parse($('data').textContent);
+const requested=new URLSearchParams(location.search).get('painting');
+const preset=paintings.find(p=>p.id===requested)||paintings[0];
+const {columns,rows,uv,image:src}=preset;
+if(columns*rows!==uv.length)throw Error('Ungültige Anzahl an UV-Feldern');
+for(const item of paintings)$('painting').add(new Option(item.name,item.id));
+$('painting').value=preset.id;
+$('painting').onchange=e=>{
+ const id=e.target.value;
+ if(cells.some(c=>c.img)&&!confirm('Vorlage wechseln? Ungespeicherte Bilder gehen verloren.')){
+   e.target.value=preset.id;return
+ }
+ const url=new URL(location.href);url.searchParams.set('painting',id);location.assign(url)
+};
+$('legacy').hidden=preset.id!=='139a';
+const sheet=$('sheet');
+sheet.width=columns*128;sheet.height=rows*128;
+sheet.style.aspectRatio=String(columns*uv[0][8]/rows);
+const baseX=[0,130,256,381,512],X=[0,128,256,384,512],oldY=[0,172,340,512],Y=[0,128,256,384],cells=[],original=new Image();
+let index=0;
+function select(i){
+ index=i;const c=cells[i];
+ cells.forEach((v,j)=>v.btn.classList.toggle('active',i===j));
+ $('number').textContent='FELD '+c.btn.dataset.id+' / '+uv.length;
+ $('size').textContent=c.fw.toFixed(1)+' × '+c.fh.toFixed(1)+' UV-Pixel';
+ $('mode').selectedIndex=c.mode;$('color').value=c.color;
+ for(const id of ['reset','mode','color','zoom','center'])$(id).disabled=!c.img;
+ $('zoom').value=c.zoom;$('percent').textContent=c.zoom+' %';
+ cells.forEach(v=>v.btn.classList.toggle('movable',!!v.img));
+ $('count').textContent=cells.filter(v=>v.img).length+' von '+cells.length+' ersetzt';
+}
+function geometry(c){
+ const {mode,img,w,h,zoom,aspect}=c,scale=(mode===0?Math.max:Math.min)(w*aspect/img.width,h/img.height);
+ const dw=(mode===2?w:img.width*scale/aspect)*zoom/100,dh=(mode===2?h:img.height*scale)*zoom/100;
+ const bound=(v,a,b)=>Math.sign(v)*Math.min(Math.abs(v),(a+b)/2-Math.min(a,b)*.15);
+ c.dx=bound(c.dx,w,dw);c.dy=bound(c.dy,h,dh);
+ return {dw,dh}
+}
+function bind(c,i){
+ const btn=c.btn;let drag;
+ btn.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  select(i);if(!c.img)return;
+  btn.focus({preventScroll:true});btn.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:c.dx,dy:c.dy};
+ };
+ btn.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const ratio=sheet.width/$('sheet').getBoundingClientRect().width;
+  c.dx=drag.dx+Math.round((e.clientX-drag.x)*ratio);
+  c.dy=drag.dy+Math.round((e.clientY-drag.y)*sheet.height/$('sheet').getBoundingClientRect().height);render()
+ };
+ btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>{drag=null};
+ btn.onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
+  if(!delta||!c.img)return;
+  e.preventDefault();select(i);let step=e.shiftKey?10:1;
+  c.dx+=delta[0]*step;c.dy+=delta[1]*step;render()
+ }
+}
+$('zoom').oninput=e=>{cells[index].zoom=Number(e.target.value);render()};
+$('center').onclick=()=>{Object.assign(cells[index],{dx:0,dy:0});render()};
+function render(){
+ for(const c of cells){
+  const {left,top,fw,fh}=c;
+  ctx.drawImage(original,left,top,fw,fh,c.x,c.y,128,128)
+ }
+ for(const c of cells){const {x,y,w,h,img,color}=c;
+ if(!img)continue;
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+ const {dw,dh}=geometry(c);
+ ctx.imageSmoothingQuality='high';ctx.drawImage(img,x+(w-dw)/2+c.dx,y+(h-dh)/2+c.dy,dw,dh);ctx.restore()
+ }select(index);if($("preview").open)updateAtlas()
+}
+async function load(c,url,restore=false){
+ const img=new Image();img.src=url;await img.decode();if(!restore)Object.assign(c,{dx:0,dy:0,zoom:100});c.padded=null;c.img=img;render()
+}
+async function insert(files,start){
+ const all=Array.from(files);
+ const batch=all.slice(0,cells.length-start);
+ if(!batch.length)return;
+ if(batch.length>1&&cells.slice(start,start+batch.length).some(c=>c.img)&&!confirm('Vorhandene Bilder in diesen Feldern ersetzen?'))return;
+ const locks=['pick','project','save','openProject','importOld','painting'];
+ locks.forEach(id=>$(id).disabled=true);
+ $('grid').inert=true;
+ let done=0;
+ try{
+  for(const [offset,file] of batch.entries()){
+   $('status').textContent='Bild '+(offset+1)+' von '+batch.length+' wird geladen …';
+   if(!['image/png','image/jpeg','image/webp'].includes(file.type))continue;
+   try{
+    const url=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();
+     reader.onload=()=>resolve(reader.result);
+     reader.onerror=reject;reader.readAsDataURL(file)
+    });
+    await load(cells[start+offset],url);done++;
+   }catch{continue}
+  }
+  $('status').textContent=done+' von '+all.length+' eingefügt.'+(all.length>batch.length?' Weitere Bilder passen nicht mehr auf die Wand.':'')+(done<batch.length?' Einige Dateien konnten nicht gelesen werden.':'')
+ }finally{
+  locks.forEach(id=>$(id).disabled=false);
+  $('grid').inert=false
+ }
+}
+original.onerror=()=>{$('initial').textContent='Vorlage konnte nicht geladen werden.'};
+original.onload=async()=>{const loading=[];
+ for(let i=0;i<uv.length;i++){
+ const a=i%columns,b=Math.floor(i/columns),x=a*128,y=b*128,w=128,h=128,btn=document.createElement('button'),v=stored[i],[left,top,right,bottom,l0,t0,r0,b0,aspect]=uv[i],l=a?Math.round(l0):0,t=b?Math.round(t0):0,c={x,y,w,h,btn,left,top,fw:right-left,fh:bottom-top,aspect,l,t,width:(a===columns-1?512:Math.round(r0))-l,height:(b===rows-1?512:Math.round(b0))-t,dx:v?.dx??0,dy:v?.dy??0,zoom:v?.zoom??100,mode:v?.mode??0,color:v?.color??'#ffffff'};
+ cells.push(c);btn.dataset.id=String(i+1).padStart(2,'0');btn.setAttribute('aria-label','Feld '+(i+1));
+ Object.assign(btn.style,{left:x*100/sheet.width+'%',top:y*100/sheet.height+'%',width:w*100/sheet.width+'%',height:h*100/sheet.height+'%'});
+ btn.onclick=()=>select(i);btn.ondblclick=()=>$('file').click();btn.ondragover=e=>{e.preventDefault();select(i)};btn.ondrop=e=>{e.preventDefault();select(i);insert(e.dataTransfer.files,i)};$('grid').append(btn);
+ bind(c,i);if(v)loading.push(load(c,v.url,true))
+ }render()
+ $('save').disabled=$('project').disabled=true;
+ try{await Promise.all(loading)}catch{$('status').textContent='Ein Bild konnte nicht geladen werden.'}
+ finally{$('save').disabled=$('project').disabled=false}
+ $('initial').hidden=true;
+ document.querySelectorAll('article,footer').forEach(el=>el.hidden=false);
+};original.src=src;
+$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{insert(e.target.files,index);e.target.value=''};
+$('mode').onchange=e=>{cells[index].mode=e.target.selectedIndex;render()};
+$('color').oninput=e=>{cells[index].color=e.target.value;render()};
+$('reset').onclick=()=>{Object.assign(cells[index],{img:null,padded:null,dx:0,dy:0,zoom:100,mode:0,color:'#ffffff'});render()};
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+
+function surface(w=512,h=512){
+ const a=document.createElement('canvas');a.width=w;a.height=h;return a
+}
+function texture(size=512){
+ const out=surface(size,size),g=out.getContext('2d'),k=size/512;
+ if(size===512)g.drawImage(original,0,0);else{g.imageSmoothingQuality='high';g.drawImage(original,0,0,size,size)}g.imageSmoothingQuality='high';
+ for(const [i,c] of cells.entries()){
+  if(!c.img)continue;
+  const {left,top,fw,fh,img,color}=c,{dw,dh}=geometry(c);
+  const [,,,,u,v,r,b]=uv[i];
+  const l=i%columns?Math.round(u*k):0,t=i>=columns?Math.round(v*k):0;
+  const right=i%columns===columns-1?size:Math.round(r*k),bottom=i>=columns*(rows-1)?size:Math.round(b*k);
+  const dx=(128-dw)/2+c.dx,dy=(128-dh)/2+c.dy;
+  // Share integer boundaries between the photo and its reflected edges.
+  const x=Math.round(k*(left+dx*fw/128)),y=Math.round(k*(top+dy*fh/128));
+  const w=Math.max(1,Math.round(k*(left+(dx+dw)*fw/128))-x);
+  const h=Math.max(1,Math.round(k*(top+(dy+dh)*fh/128))-y);
+  function segments(pos,n,start,end,before,after){
+   const parts=[[pos,1]];
+   if(before&&pos>start)parts.push([pos,-1]);
+   if(after&&pos+n<end)parts.push([pos+2*n,-1]);
+   return parts
+  }
+  g.save();g.beginPath();g.rect(l,t,right-l,bottom-t);g.clip();
+  g.fillStyle=color;g.fillRect(l,t,right-l,bottom-t);
+  for(const [a,sx] of segments(x,w,l,right,dx<=0,dx+dw>=128))
+   for(const [d,sy] of segments(y,h,t,bottom,dy<=0,dy+dh>=128)){
+    g.save();g.translate(a,d);g.scale(sx,sy);g.drawImage(img,0,0,w,h);g.restore()
+   }
+  g.restore()
+ }
+ return out
+}
+function compensate(a){
+ const n=a.width,h=n*9/16,y=(n-h)/2,out=surface(n,n),g=out.getContext('2d')
+ g.imageSmoothingQuality='high'
+ g.drawImage(a,0,y,n,h)
+ g.drawImage(out,0,y,n,1,0,0,n,y)
+ g.drawImage(out,0,y+h-1,n,1,0,y+h,n,y)
+ return out
+}
+function result(n){const a=texture(n);return $("crop").value==="fix"?compensate(a):a}
+function updateAtlas(){$('atlas').getContext('2d').drawImage(result(512),0,0)}
+$('preview').ontoggle=()=>{if($('preview').open)updateAtlas()};
+function resolution(){return Number($('resolution').value)||2048}
+function showSize(){
+ const n=resolution(),k=n/512,fix=$('crop').value==='fix';
+ $('reason').textContent=fix?'Für mittigen 16:9-Beschnitt. Die Balken oben und unten werden beim Zuschnitt entfernt.':'Für quadratische Texturen ohne nachträglichen Zuschnitt.';
+ if($('preview').open)updateAtlas();
+ if($('dimensions'))$('dimensions').textContent=n+' × '+n+' px';
+ $('detail').textContent='Pro Vorderseite ca. '+Math.round(k*(uv[0][2]-uv[0][0]))+' × '+Math.round(k*(uv[0][3]-uv[0][1])*(fix?9/16:1))+' px. Für mehr Details hochauflösende Einzelbilder einsetzen.'
+}
+$('crop').value=stored.crop||preset.crop||'normal';$('crop').onchange=showSize;$('resolution').value=stored.resolution||2048;$('resolution').onchange=showSize;showSize();
+
+function setFormat(fmt){
+ const web=fmt!=='png';
+ $('format').value=web?'webp':'png';
+ $('limit').textContent=web?'Die Qualität wird automatisch angepasst. Falls nötig, wird die Auflösung in Stufen reduziert.':'Verlustfrei. Die Datei kann größer als 2 MB werden.';
+ $('save').textContent=(web?'WebP':'PNG')+' herunterladen ↓'
+}
+setFormat(stored.format);
+$('format').onchange=()=>setFormat($('format').value);
+const byteLimit=2000000;
+async function encode(canvas,type,q){
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,type,q));
+ if(!blob||!blob.size||blob.type!==type)throw Error('format');
+ return blob
+}
+async function compact(source){
+ let canvas=source;
+ for(;;){
+  const n=canvas.width;
+  const attempt=async q=>{
+   $('status').textContent='Prüfe '+n+' × '+n+' px bei '+q+' % Qualität …';
+   const blob=await encode(canvas,'image/webp',q/100);
+   return blob.size<byteLimit?{blob,n,q}:null
+  };
+  let best=await attempt(100);
+  if(best)return best;
+  let lo=n<=512?0:45,hi=99;
+  best=await attempt(lo);
+  if(best){
+   while(lo<hi){
+    let mid=Math.ceil((lo+hi)/2),candidate=await attempt(mid);
+    if(candidate){best=candidate;lo=mid}else hi=mid-1
+   }
+   return best
+  }
+  if(n<=512)throw Error('size');
+  canvas=surface(n/2,n/2);
+  const g=canvas.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(source,0,0,n/2,n/2)
+ }
+}
+$('save').onclick=async()=>{
+ const requested=resolution(),fmt=$('format').value,web=fmt==='webp';
+ const controls=['save','format','resolution','crop','project','openProject'];
+ controls.forEach(id=>$(id).disabled=true);
+ $('status').textContent='Export wird vorbereitet …';
+ try{
+  const source=result(requested);
+  const {blob,n,q}=web?await compact(source):{blob:await encode(source,'image/png'),n:requested};
+  if(web&&blob.size>=byteLimit)throw Error('size');
+  download(blob,preset.filename+'.'+fmt);
+  $('status').textContent=fmt.toUpperCase()+' · '+n+' × '+n+' px · '+blob.size.toLocaleString('de-DE')+' Bytes'+(web?' · '+q+' % Qualität':'')+(n<requested?' · Auflösung für das 2-MB-Limit reduziert.':'')
+ }catch(e){$('status').textContent=e.message==='format'&&web?'WebP-Export fehlgeschlagen. Bitte in Chrome oder Edge öffnen.':'Export fehlgeschlagen. Bitte eine kleinere Auflösung wählen.'}
+ finally{controls.forEach(id=>$(id).disabled=false)}
+};
+$('openProject').onclick=()=>$('previous').click();
+$('previous').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+ const text=await file.text(),marker='<script id="data" type="application/json">';
+ const start=text.indexOf(marker);if(start<0)throw Error();
+ const data=JSON.parse(text.slice(start+marker.length).split('<')[0]);
+ if((data.painting||'139a')!==preset.id){$('status').textContent='Wähle zuerst das passende Gemälde für dieses Projekt.';return}
+ const entries=await Promise.all(cells.map(async(c,i)=>{
+ const v=data[i];if(!v)return {img:null,dx:0,dy:0,zoom:100,mode:0,color:'#ffffff'};
+ if(!/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(v.url)||![v.dx,v.dy,v.zoom].every(Number.isFinite)||![0,1,2].includes(v.mode)||!/^#[0-9a-f]{6}$/i.test(v.color))throw Error();
+ const img=new Image();img.src=v.url;await img.decode();
+ return {img,dx:v.dx,dy:v.dy,zoom:v.zoom,mode:v.mode,color:v.color}
+ }));
+ if(!entries.some(v=>v.img))throw Error();
+ if(cells.some(c=>c.img)&&!confirm('Aktuelle Bilder durch das Projekt ersetzen?'))return;
+ cells.forEach((c,i)=>Object.assign(c,entries[i]));
+ setFormat(data.format);$('crop').value=data.crop||'fix';$('resolution').value=[512,1024,2048,4096].includes(data.resolution)?data.resolution:2048;
+ showSize();render();$('status').textContent='Projekt geladen.'
+ }catch{$('status').textContent='Bitte eine bearbeitbare HTML-Kopie aus dem Editor auswählen.'}
+};
+$('test').onclick=()=>{
+ const out=surface(),g=out.getContext('2d');
+ g.font='bold 11px monospace';g.textAlign='center';g.textBaseline='middle';
+ for(let i=0;i<4;i++)for(let y=0;y<=512;y+=16){
+ let x=X[i];g.fillStyle=['#11305b','#1c564d','#643841','#483063'][i];g.fillRect(x,y-8,X[i+1]-x,16);
+ g.fillStyle='#fff';g.fillRect(x+4,y,X[i+1]-x-8,1);g.fillStyle='#111';g.fillRect(x+31,y-7,65,15);
+ g.fillStyle='#fff';g.fillText((i+1)+' / '+y,x+63,y)
+ }
+ out.toBlob(b=>download(b,'Messraster.png'))
+};
+$('importOld').onclick=()=>$('old').click();
+$('old').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ const url=URL.createObjectURL(file);
+ try{
+ const im=new Image();im.src=url;await im.decode();
+ if(im.width!==512||im.height!==512)throw Error();
+ const imgs=await Promise.all(cells.map(async(c,i)=>{
+ const a=i%4,b=Math.floor(i/4),piece=surface(baseX[a+1]-baseX[a],oldY[b+1]-oldY[b]);
+ piece.getContext('2d').drawImage(im,baseX[a],oldY[b],piece.width,piece.height,0,0,piece.width,piece.height);
+ const v=new Image();v.src=piece.toDataURL();await v.decode();return v
+ }));
+ cells.forEach((c,i)=>Object.assign(c,{img:imgs[i],mode:0,dx:0,dy:0,zoom:100,color:'#ffffff'}));render();
+ $('info').textContent='12 Bilder übernommen. Prüfe die quadratischen Ausschnitte und verschiebe sie bei Bedarf.'
+ }catch{$('info').textContent='Bitte die alte PNG mit 512 × 512 Pixeln auswählen.'}
+ finally{URL.revokeObjectURL(url)}
+};
+$('project').onclick=()=>{
+ const root=document.documentElement.cloneNode(true);root.querySelectorAll('section button').forEach(b=>b.remove());
+ const background=surface();background.getContext('2d').drawImage(original,0,0);
+ const script=root.querySelector('#catalog');script.removeAttribute('src');
+ script.textContent='const paintings='+JSON.stringify([{...preset,image:background.toDataURL()}]).replaceAll('<','\\u003c')+';';
+ root.querySelector('#painting').replaceChildren();
+ root.querySelector('#data').textContent=JSON.stringify({painting:preset.id,format:$('format').value,crop:$('crop').value,resolution:resolution(),...cells.map(c=>c.img?{url:c.img.src,dx:c.dx,dy:c.dy,zoom:c.zoom,mode:c.mode,color:c.color}:null)});
+ root.querySelector('#save').disabled=false;root.querySelector('#project').disabled=false;root.querySelector('#status').textContent='Die Markierung bleibt nur in der Vorschau.';
+ download(new Blob(['<!doctype html>',root.outerHTML],{type:'text/html'}),'GTA-'+preset.id+'-Projekt.html')
+}
+</script></body></html>
