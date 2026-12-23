@@ -2,6 +2,8 @@
 
 [Bilderwand für StateV öffnen](https://shaagmann.github.io/PictureConverter/)
 
+[Gemälde Bam - Wasted](https://shaagmann.github.io/PictureConverter/?painting=115a) zeigt auf der Vorderseite von `vw_prop_vw_wallart_115a` das ganze Motiv. Die vier Seiten wiederholen jeweils ihren eigenen Randstreifen. Der Export heißt `prop_popart3_d.webp` oder `prop_popart3_d.png`.
+
 [Gemälde Cat Hat Vigorous](https://shaagmann.github.io/PictureConverter/?painting=10a) verwendet die vollständige quadratische Vorderseite von `vw_prop_vw_wallart_10a`. Alle vier Seiten greifen auf den unteren Bildstreifen zu. Der Export heißt `prop_prbg_d.webp` oder `prop_prbg_d.png`.
 
 Die erste Vorlage **Gemälde 4 by 3 multicolored squares** verwendet die UV-Koordinaten des Modells `vw_prop_vw_wallart_139a`. Die Fotos bleiben im Browser. Speichere vor dem Verlassen eine bearbeitbare HTML-Kopie, um später weiterzumachen.
@@ -15,7 +17,7 @@ Die erste Vorlage **Gemälde 4 by 3 multicolored squares** verwendet die UV-Koor
 
 ## Weitere Vorlagen
 
-Lege eine quadratische PNG mit 512 × 512 Pixeln in `assets/` ab. Pro Gemälde einen Eintrag in `catalog.js` ergänzen. Das folgende Beispiel zeigt die Struktur für ein einzelnes quadratisches Bild ohne Rand.
+Lege eine quadratische PNG mit 512 × 512 Pixeln in `assets/` ab. Pro Gemälde einen Eintrag in `catalog.js` ergänzen und in `index.html` die Versionskennung hinter `catalog.js?v=` ändern. Das folgende Beispiel zeigt die Struktur für ein einzelnes quadratisches Bild ohne Rand.
 
 ```js
 {

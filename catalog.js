@@ -33,5 +33,16 @@ const paintings = [
     crop: 'fix',
     hint: 'Die ganze Textur bildet die quadratische Vorderseite. Alle vier Seiten zeigen zusätzlich die unteren 5,3 % deines Motivs.',
     uv: [[0, 0, 512, 512, 0, 0, 512, 512, 1]]
+  },
+  {
+    id: '115a',
+    name: 'Gemälde Bam - Wasted',
+    image: 'assets/115a.png',
+    filename: 'prop_popart3_d',
+    columns: 1,
+    rows: 1,
+    crop: 'fix',
+    hint: 'Die Vorderseite zeigt das ganze Bild. Auf den Seiten wiederholen sich die jeweiligen Randstreifen (links, oben und unten ca. 4,4 %, rechts ca. 4,9 %).',
+    uv: [[0, 0, 512, 512, 0, 0, 512, 512, 1]]
   }
 ];
