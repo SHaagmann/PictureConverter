@@ -66,13 +66,23 @@ Die Werte in `statePic.rect` beschreiben den sichtbaren Ausschnitt als [links, o
 
 - 01a · Eggplant · Alle vier Rasterspalten und Y 112 bis 400 (Messraster).
 - 02a · Frau mit AK · Die Vorderseite zeigt die linken 71 % der Textur und Y 112 bis 400 (Messraster).
+- 04a · eCola · Die Spalten 1 bis 3 und ein Teil von 4 sind sichtbar. Die Übergänge bei Y 112 und 400 liegen etwas innerhalb der Vorderseite. Oben und unten wiederholen sich jeweils rund 2,6 % der Texturhöhe.
 - 05a · Pisswasser Türkis · Links erscheint der letzte Streifen von Spalte 4, dann folgen Spalten 1 und 2 und ein Teil von Spalte 3. Das Messraster zeigt Y 112 bis 400.
 - 11a · Scribble Streifen · Das Raster ist um 90° im Uhrzeigersinn gedreht. Y 112 liegt rechts, Y 400 links. Unten ist ein schmaler Teil der vierten Spalte sichtbar.
 - 18a · Car rim · Das Messraster ist horizontal gespiegelt. Links ist Spalte 4 angeschnitten, rechts steht Spalte 1. Y 112 bis 400 sind sichtbar.
+- 28a · Blue Abstact Diamonds · Alle vier Rasterspalten, rechnerisch Y 120 bis 390. Die Zahlen 128 bis 384 sind sichtbar.
 - 33a · Palm 3 Piece · Alle drei Felder zeigen Y 112 bis 400. Von links nach rechts sind die Rasterspalten 1–2, 2–3 und 3–4 zu sehen.
 - 34a · Conspiracy 3 Piece · Die drei Vorderseiten zeigen die Rasterspalten 1–2, 2–3 und 3–4 mit etwa Y 112 bis 400. Alle drei Rahmen wiederholen Ausschnitte des rechten Motivs.
+- 143a · Landmark 3 piece orange · Y 112 bis 400. Die Farbwechsel liegen von links nach rechts bei rund 88 %, 59 % und 30 % der jeweiligen Tafelbreite.
+- 142a · Industiral 3 piece · Alle drei Vorderseiten zeigen etwa Y 112 bis 400. Links ist Spalte 1 mit einem schmalen Streifen von 2 sichtbar, mittig Teile von 2 und 3, rechts Teile von 3 und 4.
+- 73a · Brunette · Alle vier Rasterspalten, etwa Y 148 bis 400. Die erste vollständig sichtbare Zahl ist 160. Die Vorderseite nutzt die unteren 87,5 % der Textur.
+- 123a · The Loneliest Robot Scene 28 · Alle vier Rasterspalten, etwa Y 180 bis 400. Die erste vollständig sichtbare Zahl ist 192. Der Rahmen bleibt frei vom Raster.
 - 140a · Landmark 3 piece · Auf allen drei Vorderseiten reicht das Raster rechnerisch von Y 123 bis 399. Der obere Kantenstreifen erklärt die fehlende 112. Das StatePic-Profil bleibt bei Y 112 bis 400.
+- ch_02a · Defender of the Faith · Alle vier Rasterspalten, Y 112 bis 400. Der schwarze Rahmen bleibt frei vom Raster.
 - ch_01a · The Wizards Ruin · Alle vier Spalten, rechnerisch Y 120 bis 400. Die erste sichtbare Rasterzahl ist 128. Der Rahmen liegt außerhalb des Motivs.
+- 35a · Alien Poker · Alle vier Spalten, etwa Y 196 bis 400. Die erste vollständig sichtbare Zahl ist 208. Der obere Beschnitt ist in der Modellgeometrie berücksichtigt.
+- 36a · Funky Figures · Alle vier Rasterspalten, rechnerisch Y 117 bis 394. Vollständig sichtbar sind die Zahlen 128 bis 384.
+- 49a · Violence on Orange · Horizontal gespiegelt. Links sind rund 60 % von Spalte 3 sichtbar, danach Spalten 2 und 1 vollständig. Y 112 bis 400.
 - 57a · Vickasso · Die Bildfläche zeigt Spalten 1 bis 3 und einen schmalen Teil von Spalte 4, Y 112 bis 400. Der Rahmen nutzt ebenfalls Spalte 4.
 - 30a · Girl Face · Alle vier Rasterspalten und Y 112 bis 400 (`grid`).
 - 138a · Donuts · Links rund 70 % des Rasters und Y 112 bis 400 (`grid`). Die horizontale Begrenzung ist bereits im UV-Bereich der Vorderseite enthalten.
@@ -84,7 +94,7 @@ Neue Vorlagen starten mit dem mittigen 16:9-Ausschnitt. Für abweichende Zuschni
 
 ## 112 weitere Gemälde und Poster
 
-Die Vorderseiten stammen aus den jeweiligen Modellen. Eggplant, Frau mit AK, Pisswasser Türkis, Scribble Streifen, Car rim, Palm 3 Piece, Conspiracy 3 Piece, Vickasso, Landmark 3 piece und The Wizards Ruin wurden mit dem Messraster abgeglichen. Die übrigen 102 Vorlagen in dieser Tabelle nutzen den geschätzten StatePic-Ausschnitt. Die Suche akzeptiert auch die StateV-Kennung. Beispielsweise öffnet `wallArt1` das Gemälde Eggplant und `wallArt01` das Filmposter The Wizards Ruin. Bei den neun Arcade-Postern ergibt 512 Pixel Breite im Modus „Original“ eine Höhe von 1024 Pixeln. Bei 256 × 256 großen Vorlagen beträgt die kleinste Ausgabe 512 × 512.
+Die Vorderseiten stammen aus den jeweiligen Modellen. Eggplant, Frau mit AK, eCola, Pisswasser Türkis, Scribble Streifen, Car rim, Blue Abstact Diamonds, Palm 3 Piece, Conspiracy 3 Piece, Alien Poker, Funky Figures, Violence on Orange, Vickasso, Brunette, The Loneliest Robot Scene 28, Landmark 3 piece, Industiral 3 piece, Landmark 3 piece orange sowie The Wizards Ruin und Defender of the Faith wurden mit dem Messraster abgeglichen. Die übrigen 92 Vorlagen in dieser Tabelle nutzen den geschätzten StatePic-Ausschnitt. Die Suche akzeptiert auch die StateV-Kennung. Beispielsweise öffnet `wallArt1` das Gemälde Eggplant und `wallArt01` das Filmposter The Wizards Ruin. Bei den neun Arcade-Postern ergibt 512 Pixel Breite im Modus „Original“ eine Höhe von 1024 Pixeln. Bei 256 × 256 großen Vorlagen beträgt die kleinste Ausgabe 512 × 512.
 
 | Direktlink | StateV | Modell | Textur |
 |---|---|---|---|
