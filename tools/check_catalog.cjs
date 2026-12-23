@@ -14,19 +14,37 @@ const code = html.split('<script>')[1].split('</script>')[0];
 test('editor syntax and catalog identities',()=>{
   new Function(code);
   assert(entries.length);
-  for (const key of ['id','name','image']) {
+  for (const key of ['id','name','image','stateV','model']) {
     assert.equal(new Set(entries.map(p=>p[key])).size,entries.length,key);
   }
   assert.match(html,/catalog\.js\?v=[^"]+/);
   assert.match(code,/const byteLimit=2000000/);
 });
 
+test('StateV aliases, orientation and reserved edges',()=>{
+  const byId=id=>entries.find(p=>p.id===id);
+  assert.equal(byId('01a').stateV,'wallArt1');
+  assert.equal(byId('ch_01a').stateV,'wallArt01');
+  assert.equal(byId('ch_01a').textureHeight,1024);
+  assert.equal(byId('11a').orientation,'clockwise');
+  for(const id of ['18a','49a'])assert.equal(byId(id).orientation,'mirror');
+  for(const id of ['33a','34a','140a','141a','142a','143a']){
+    const p=byId(id);
+    assert.equal(p.columns,3);
+    assert.equal(p.rows,1);
+    if(id==='140a'||id==='141a')assert(p.keepTop>0 && p.uv.every(v=>v[1]>=p.keepTop));
+  }
+  assert(byId('57a').keepRight>=byId('57a').uv[0][2]);
+});
+
 for (const p of entries) test(p.id+' · '+p.name,()=>{
+  assert.match(p.stateV,/^wallArt\d+[a-z]?$/);
+  assert.match(p.model,/^(vw|ch)_prop_\1_wallart_\d+[a-z](_01a)?$/);
   assert.match(p.id,/^[a-z0-9_-]+$/i);
   assert.equal(p.image,'assets/'+p.id+'.png');
   const bytes=fs.readFileSync(path.join(root,p.image));
   assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-  assert.equal(bytes.readUInt32BE(16),512);
+  assert.equal(bytes.readUInt32BE(16),p.textureWidth??512);
   assert.equal(bytes.readUInt32BE(20),p.textureHeight??512);
   assert(p.filename && p.name);
   assert([p.columns,p.rows].every(n=>Number.isInteger(n)&&n>0));

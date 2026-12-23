@@ -20,6 +20,12 @@ details{padding:14px;background:#1b1d22;border-radius:10px}summary{cursor:pointe
 #matches [aria-selected=true]{background:#473030;box-shadow:inset 3px 0 #ff7867}
 #matches [role=option]:hover{background:#393b42}
 #matches img{width:42px;height:42px;object-fit:cover;border-radius:5px}
+#matches small{display:block;font:600 12px system-ui;letter-spacing:normal;margin-top:3px}
+#review{margin:-8px 0 18px;font-size:14px}
+#review label{display:inline-block;margin:4px 0 0;cursor:pointer}
+#review input{accent-color:#ff7867;vertical-align:middle}
+#matches small,#review strong{color:#ffd184}
+#matches small.checked,#review strong.checked{color:#8edfc1}
 #matches span:last-child{margin-left:auto;color:#ccc;font:13px monospace;white-space:nowrap}
 @media(max-width:480px){#matches [role=option]{gap:7px;font-size:14px}#matches img{width:30px;height:30px}#matches span:last-child{font-size:11px}}
 
@@ -40,6 +46,9 @@ aside label{margin-top:12px}details{margin:10px 0}details+br{display:none}
 <button type="button" id="browse" tabindex="-1" aria-label="Gemäldeliste öffnen oder schließen">⌄</button>
 <div id="results" hidden><div id="hits" role="status"></div><div id="matches" role="listbox" aria-label="Suchergebnisse"></div></div>
 </div></div>
+<div id="review"><strong id="reviewStatus" aria-live="polite"></strong>
+<span id="reviewTip"></span><br>
+<label id="reviewLabel"><input type="checkbox" id="reviewed"> Von mir im Spiel geprüft · nur in diesem Browser</label></div>
 <noscript>Bitte aktiviere JavaScript für den Editor.</noscript>
 <p id="initial" role="status">Vorlage wird geladen …</p>
 <article hidden><div><section id="grid"><canvas id="sheet" width="512" height="384"></canvas></section>
@@ -63,7 +72,7 @@ aside label{margin-top:12px}details{margin:10px 0}details+br{display:none}
 <select id="resolution"><option value="512">512 × 512 · Original</option><option value="1024">1024 × 1024</option><option value="2048" selected>2048 × 2048</option><option value="4096">4096 × 4096</option></select>
 <p id="detail"></p><label for="format">Dateiformat</label><select id="format"><option value="webp">WebP · unter 2 MB</option><option value="png">PNG · ohne Größenlimit</option></select><p id="limit"></p><button id="save" class="primary">WebP herunterladen ↓</button><p id="status" role="status">Die Markierung bleibt nur in der Vorschau.</p></aside></article>
 <footer hidden><span id="count"></span><input type="file" id="previous" hidden accept=".html"><button id="openProject">Projekt öffnen</button><button id="project">Bearbeitbare Kopie speichern</button></footer></main>
-<script id="catalog" src="./catalog.js?v=30a-1"></script>
+<script id="catalog" src="./catalog.js?v=wallart-112"></script>
 <script id="data" type="application/json">{}</script>
 <script>
 const $=id=>document.getElementById(id), ctx=$('sheet').getContext('2d'),
@@ -76,16 +85,54 @@ function normalize(value){
  return value.toLocaleLowerCase('de').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u')
   .normalize('NFD').replace(/\p{M}/gu,'').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 }
+// Personal checks never change the shared StatePic profile.
+const reviewKey=item=>'PictureConverter:review:'+item.id+':'+JSON.stringify([item.statePic,item.uv])
+const reviewed=new Set()
+for(const item of paintings){
+ try{if(localStorage.getItem(reviewKey(item))==='1')reviewed.add(item.id)}catch{}
+}
+function isOpen(item){
+ return !reviewed.has(item.id)&&!['grid','ingame'].includes(item.statePic?.calibration)
+}
+function reviewText(item){
+ if(item.statePic?.calibration==='ingame')return 'Im Spiel bestätigt'
+ if(reviewed.has(item.id))return 'Von mir geprüft'
+ return item.statePic?.calibration==='grid'?'Mit Messraster geprüft':'Ungeprüft · StatePic offen'
+}
+function showReview(){
+ const confirmed=preset.statePic?.calibration==='ingame'
+ $('reviewLabel').hidden=confirmed
+ $('reviewed').checked=reviewed.has(preset.id)
+ $('reviewStatus').textContent=reviewText(preset)
+ $('reviewStatus').classList.toggle('checked',!isOpen(preset))
+ $('reviewTip').textContent=paintings.length>1?'Suche nach „offen“ für ungeprüfte Vorlagen.':''
+}
+$('reviewed').onchange=()=>{
+ const checked=$('reviewed').checked
+ try{
+  if(checked)localStorage.setItem(reviewKey(preset),'1')
+  else localStorage.removeItem(reviewKey(preset))
+ }catch{
+  $('reviewed').checked=!checked
+  $('reviewTip').textContent='Der Browser konnte die Markierung nicht speichern.'
+  return
+ }
+ if(checked)reviewed.add(preset.id)
+ else reviewed.delete(preset.id)
+ showReview()
+}
+showReview()
 const searchIndex=paintings.map(item=>({
  item,
+ keys:[item.id,item.stateV,item.model,item.filename,item.name].filter(Boolean).map(normalize),
  title:normalize(item.name.replace(/^Gemälde\s+/i,'')),
- text:normalize([item.name,item.id,item.filename,'vw_prop_vw_wallart_'+item.id,item.columns+'x'+item.rows].join(' '))
+ text:normalize([item.name,item.id,item.filename,item.stateV,item.model||'vw_prop_vw_wallart_'+item.id,item.columns+'x'+item.rows].join(' '))
 })).sort((a,b)=>a.title.localeCompare(b.title,'de',{numeric:true}))
 function searchPaintings(query){
  const q=normalize(query),words=q.split(' ')
- const results=searchIndex.filter(row=>words.every(word=>row.text.includes(word)))
+ const results=searchIndex.filter(row=>words.every(word=>row.text.includes(word)||normalize(reviewText(row.item)).split(' ').includes(word)))
  if(q){
-  const rank=row=>row.item.id===q||row.title===q?0:row.title.startsWith(q)?1:2
+  const rank=row=>row.keys.includes(q)||row.title===q?0:row.title.startsWith(q)?1:2
   results.sort((a,b)=>rank(a)-rank(b))
  }
  return results.map(row=>row.item)
@@ -127,10 +174,16 @@ function setupPicker(){
    row.setAttribute('aria-setsize',found.length)
    const image=document.createElement('img')
    image.alt=''
+   if(item.orientation==='clockwise')image.style.transform='rotate(90deg)'
+   if(item.orientation==='mirror')image.style.transform='scaleX(-1)'
    image.loading='lazy'
    image.src=item.image
    const title=document.createElement('span'),meta=document.createElement('span')
    title.textContent=item.name
+   const badge=document.createElement('small')
+   badge.textContent=reviewText(item)
+   badge.classList.toggle('checked',!isOpen(item))
+   title.append(badge)
    meta.textContent=item.id+' · '+item.columns+'×'+item.rows
    row.append(image,title,meta)
    row.onmousedown=e=>e.preventDefault()
@@ -194,8 +247,9 @@ setupPicker()
 $('legacy').hidden=preset.id!=='139a';
 const sheet=$('sheet');
 // UV coordinates use a 512-unit square even for non-square textures.
-const nativeHeight=preset.textureHeight||512;
-const heightFor=(width,fix)=>fix?width:Math.round(width*nativeHeight/512);
+const nativeWidth=preset.textureWidth||512,nativeHeight=preset.textureHeight||512;
+const atlasHeight=512*nativeHeight/nativeWidth;
+const heightFor=(width,fix)=>fix?width:Math.round(width*atlasHeight/512);
 const viewWidth=columns*128,viewHeight=rows*128;
 const previewScale=Math.max(1,Math.ceil(512/viewWidth));
 sheet.width=viewWidth*previewScale;sheet.height=viewHeight*previewScale;
@@ -213,7 +267,7 @@ function select(i){
  index=i;const c=cells[i];
  cells.forEach((v,j)=>v.btn.classList.toggle('active',i===j));
  $('number').textContent='FELD '+c.btn.dataset.id+' / '+uv.length;
- $('size').textContent=c.fw.toFixed(1)+' × '+(c.fh*nativeHeight/512).toFixed(1)+' UV-Pixel';
+ $('size').textContent=(c.fw*nativeWidth/512).toFixed(1)+' × '+(c.fh*nativeHeight/512).toFixed(1)+' UV-Pixel';
  $('mode').selectedIndex=c.mode;$('color').value=c.color;
  for(const id of ['reset','mode','color','zoom','center'])$(id).disabled=!c.img;
  $('zoom').value=c.zoom;$('percent').textContent=c.zoom+' %';
@@ -251,10 +305,25 @@ function bind(c,i){
 }
 $('zoom').oninput=e=>{cells[index].zoom=Number(e.target.value);render()};
 $('center').onclick=()=>{Object.assign(cells[index],{dx:0,dy:0});render()};
+// Use upright coordinates while editing. Only single-panel models need
+// these transforms. Keep the saved background in its native orientation.
+function mapAtlas(source,width,height,inverse){
+ const mapped=surface(width,height),g=mapped.getContext('2d');
+ if(preset.orientation==='mirror')g.setTransform(-1,0,0,1,width,0);
+ if(preset.orientation==='clockwise'){
+  if(inverse)g.setTransform(0,-1,1,0,0,height);
+  else g.setTransform(0,1,-1,0,width,0)
+ }
+ const offset=Math.round((preset.shiftX||0)*width/512)*(inverse?-1:1);
+ g.drawImage(source,offset,0,width,height);
+ if(offset)g.drawImage(source,offset-Math.sign(offset)*width,0,width,height);
+ return mapped
+}
+let upright;
 function render(){
  for(const c of cells){
   const {left,top,fw,fh}=c;
-  ctx.drawImage(original,left,top*nativeHeight/512,fw,fh*nativeHeight/512,c.x,c.y,128,128)
+  ctx.drawImage(upright,left*nativeWidth/512,top*nativeHeight/512,fw*nativeWidth/512,fh*nativeHeight/512,c.x,c.y,128,128)
  }
  for(const c of cells){const {x,y,w,h,img,color}=c;
  if(!img)continue;
@@ -296,6 +365,7 @@ async function insert(files,start){
 }
 original.onerror=()=>{$('initial').textContent='Vorlage konnte nicht geladen werden.'};
 original.onload=async()=>{const loading=[];
+ upright=preset.orientation||preset.shiftX?mapAtlas(original,nativeWidth,nativeHeight,false):original;
  for(let i=0;i<uv.length;i++){
  const a=i%columns,b=Math.floor(i/columns),x=a*128,y=b*128,w=128,h=128,btn=document.createElement('button'),v=stored[i],[left,top,right,bottom,l0,t0,r0,b0,aspect]=uv[i],l=a?Math.round(l0):0,t=b?Math.round(t0):0,c={x,y,w,h,btn,left,top,fw:right-left,fh:bottom-top,aspect,l,t,width:(a===columns-1?512:Math.round(r0))-l,height:(b===rows-1?512:Math.round(b0))-t,dx:v?.dx??0,dy:v?.dy??0,zoom:v?.zoom??100,mode:v?.mode??0,color:v?.color??'#ffffff'};
  cells.push(c);btn.dataset.id=String(i+1).padStart(2,'0');btn.setAttribute('aria-label','Feld '+(i+1));
@@ -320,13 +390,13 @@ function surface(w=512,h=512){
 }
 function texture(size=512,outHeight=heightFor(size,false)){
  const out=surface(size,outHeight),g=out.getContext('2d'),k=size/512,ky=outHeight/512;
- if(size===512&&outHeight===nativeHeight)g.drawImage(original,0,0);else{g.imageSmoothingQuality='high';g.drawImage(original,0,0,size,outHeight)}g.imageSmoothingQuality='high';
+ if(size===nativeWidth&&outHeight===nativeHeight)g.drawImage(original,0,0);else{g.imageSmoothingQuality='high';g.drawImage(original,0,0,size,outHeight)}g.imageSmoothingQuality='high';
  for(const [i,c] of cells.entries()){
   if(!c.img)continue;
   const {left,top,fw,fh,img,color}=c,{dw,dh}=geometry(c);
   const [,,,,u,v,r,b]=uv[i];
-  const l=i%columns?Math.round(u*k):0,t=i>=columns?Math.round(v*ky):0;
-  const right=i%columns===columns-1?size:Math.round(r*k),bottom=i>=columns*(rows-1)?outHeight:Math.round(b*ky);
+  const l=i%columns?Math.round(u*k):0,t=i>=columns?Math.round(v*ky):Math.round((preset.keepTop||0)*ky);
+  const right=preset.keepRight?Math.round(preset.keepRight*k):i%columns===columns-1?size:Math.round(r*k),bottom=i>=columns*(rows-1)?outHeight:Math.round(b*ky);
   const dx=(128-dw)/2+c.dx,dy=(128-dh)/2+c.dy;
   // Share integer boundaries between the photo and its reflected edges.
   const x=Math.round(k*(left+dx*fw/128)),y=Math.round(ky*(top+dy*fh/128));
@@ -346,7 +416,7 @@ function texture(size=512,outHeight=heightFor(size,false)){
    }
   g.restore()
  }
- return out
+ return (preset.orientation||preset.shiftX)&&cells[0].img?mapAtlas(out,size,outHeight,true):out
 }
 // StatePic samples a subrectangle after upload. Fit the complete UV atlas
 // into those bounds once, then extend the edge pixels to avoid seams.
@@ -379,9 +449,9 @@ function showSize(){
  if($('dimensions'))$('dimensions').textContent=n+' × '+heightFor(n,fix)+' px';
  for(const option of Array.from($('resolution').options||[])){
   const w=Number(option.value);
-  option.textContent=w+' × '+heightFor(w,fix)+(w===512&&(!fix||nativeHeight===512)?' · Original':'')
+  option.textContent=w+' × '+heightFor(w,fix)+(w===nativeWidth&&(!fix||nativeHeight===nativeWidth)?' · Original':'')
  }
- $('detail').textContent='Pro Vorderseite ca. '+Math.round((fix?width/512:k)*(uv[0][2]-uv[0][0]))+' × '+Math.round((fix?height/512:k*nativeHeight/512)*(uv[0][3]-uv[0][1]))+' px. Für mehr Details hochauflösende Einzelbilder einsetzen.'
+ $('detail').textContent='Pro Vorderseite ca. '+Math.round((fix?width/512:k)*(uv[0][2]-uv[0][0]))+' × '+Math.round((fix?height/512:k*atlasHeight/512)*(uv[0][3]-uv[0][1]))+' px. Für mehr Details hochauflösende Einzelbilder einsetzen.'
 }
 $('crop').value=stored.crop||'fix';$('crop').onchange=showSize;$('resolution').value=stored.resolution||2048;$('resolution').onchange=showSize;showSize();
 
@@ -488,7 +558,7 @@ $('old').onchange=async e=>{
 };
 $('project').onclick=()=>{
  const root=document.documentElement.cloneNode(true);root.querySelectorAll('section button').forEach(b=>b.remove());
- const background=surface(512,nativeHeight);background.getContext('2d').drawImage(original,0,0);
+ const background=surface(nativeWidth,nativeHeight);background.getContext('2d').drawImage(original,0,0);
  const script=root.querySelector('#catalog');script.removeAttribute('src');
  script.textContent='const paintings='+JSON.stringify([{...preset,image:background.toDataURL()}]).replaceAll('<','\\u003c')+';';
  root.querySelector('#matches').replaceChildren();root.querySelector('#results').hidden=true;

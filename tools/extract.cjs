@@ -11,8 +11,8 @@ function resource(file, version) {
   assert(bytes.toString('ascii', 0, 4) === 'RSC7' && bytes.readUInt32LE(4) === version,
     'Expected RSC7 version ' + version);
   const flags = bytes.readUInt32LE(8);
-  // Known system page layouts of the five PC assets. Refuse unknown page splits.
-  const length = new Map([[0x20000,8192],[0xa0020000,8192],[0xa0000800,16384]]).get(flags);
+  // Known system page layouts of the supported PC assets. Refuse unknown page splits.
+  const length = new Map([[0x20000,8192],[0xa0020000,8192],[0xa0040000,16384],[0xa0000800,16384]]).get(flags);
   assert(length, 'Unknown system page flags 0x' + flags.toString(16));
   const raw = zlib.inflateRawSync(bytes.subarray(16), {maxOutputLength: 64 * 1024 * 1024});
   assert(raw.length >= length, 'Incomplete system pages');
@@ -33,9 +33,16 @@ function readTexture(file) {
     return {width:d.readUInt32LE(16), height:d.readUInt32LE(12),
       filename:path.parse(file).name, blocks:d.subarray(128)};
   }
-  const {sys,ptr,graphics} = resource(file,13);
-  assert.equal(sys.readUInt16LE(0x38),1,'Expected one YTD texture');
-  const tex = ptr(ptr(0x30));
+  const embedded=path.extname(file).toLowerCase()==='.ydr';
+  const {sys,ptr,graphics} = resource(file,embedded?165:13);
+  const dict=embedded?ptr(ptr(0x10)+8):0;
+  const count=sys.readUInt16LE(dict+0x38);
+  assert(count===1 || (embedded && count===2),'Unknown texture dictionary');
+  const textures=Array.from({length:count},(_,i)=>ptr(ptr(dict+0x30)+8*i));
+  const images=textures.filter(t=>sys.readUInt16LE(t+0x50)>=256);
+  assert.equal(images.length,1,'Expected one artwork texture');
+  const tex=images[0];
+
   const name = ptr(tex+0x28), end = sys.indexOf(0,name);
   assert(end > name && end-name < 256, 'Invalid texture name');
   assert.equal(sys.toString('ascii',tex+0x58,tex+0x5c),'DXT1','Expected DXT1');
@@ -52,7 +59,7 @@ function rgb565(c) {
 
 // Opaque diffuse DXT1, top mip only. Matches the existing catalog decoder.
 function decode({width,height,blocks}) {
-  assert(width === 512 && [256,512].includes(height), 'Expected 512x256 or 512x512');
+  assert((width===512 && [256,512,1024].includes(height)) || (width===256 && height===256), 'Unexpected texture size');
   assert(blocks.length >= width*height/2, 'Truncated DXT1 data');
   const rgba = Buffer.alloc(width*height*4,255);
   for (let j=0; j<width*height/16; j++) {
@@ -101,14 +108,19 @@ function geometry(file,columns,rows) {
   const list=ptr(0x50);
   assert.equal(sys.readUInt16LE(list+8),1,'Expected one high LOD model');
   const model=ptr(ptr(list));
-  assert.equal(sys.readUInt16LE(model+16),1,'Expected one geometry');
-  const geo=ptr(ptr(model+8)), start=ptr(geo+0x78);
+  const nGeo=sys.readUInt16LE(model+16);
+  assert(nGeo===1 || nGeo===2,'Unknown geometry count');
+  const meshes=Array.from({length:nGeo},(_,i)=>ptr(ptr(model+8)+8*i));
+  const panels=meshes.filter(g=>sys.readUInt16LE(g+0x60)===4);
+  if(nGeo===2)assert(panels.length===1 && meshes.some(g=>sys.readUInt16LE(g+0x60)===52),'Unknown frame');
+  const geo=nGeo===1?meshes[0]:panels[0], start=ptr(geo+0x78);
   const count=sys.readUInt16LE(geo+0x60);
   assert.equal(sys.readUInt16LE(geo+0x70),36,'Unsupported vertex layout');
-  assert(count>0 && count%24===0 && start+count*36<=sys.length,'Expected box geometry');
+  assert(start+count*36<=sys.length,'Truncated geometry');
+  const framed=[4,56,136].includes(count);
   assert(Number.isInteger(columns)&&columns>0&&Number.isInteger(rows)&&rows>0&&
-    columns*rows*24===count,'Grid size does not match model');
-  const faces=[];
+    (framed ? rows===1 && columns===(count===136?3:1) : columns*rows*24===count),'Grid size does not match model');
+  const faces=[], options={};
   for(let n=0;n<count;n+=4) {
     const points=Array.from({length:4},(_,i)=>{
       const p=start+36*(n+i);
@@ -120,42 +132,74 @@ function geometry(file,columns,rows) {
     });
     faces.push({points,ny:points[0][4],xyz:bounds(points,0,2),uv:bounds(points,6,7)});
   }
-  const fronts=faces.filter(f=>f.ny===-1).sort((a,b)=>b.xyz[3]-a.xyz[3]);
+  // Exclude narrow bevels and frame strips in the two combined meshes.
+  const fronts=faces.filter(f=>f.ny===-1 && (!framed ||
+    (f.uv[2]-f.uv[0]>150 && f.uv[3]-f.uv[1]>300 &&
+     f.points.every(p=>[f.xyz[0],f.xyz[2]].includes(p[0]) && [f.xyz[1],f.xyz[3]].includes(p[2]))))).sort((a,b)=>b.xyz[3]-a.xyz[3]);
   assert.equal(fronts.length,rows*columns,'Expected flat fronts facing -Y');
   const uv=[], edges=[];
   for(let row=0;row<rows;row++){
     const line=fronts.slice(row*columns,(row+1)*columns).sort((a,b)=>a.xyz[0]-b.xyz[0]);
     for(const face of line) {
       const [x,z,X,Z]=face.xyz, [u,v,U,V]=face.uv;
-      assert(X>x && Z>z && U>u && V>v && u>=0 && v>=0 && U<=512 && V<=512);
-      for(const p of face.points) {
-        assert(Math.abs(p[6]-(p[0]===x?u:U))<0.1 &&
-          Math.abs(p[7]-(p[2]===Z?v:V))<0.1,'Rotated or mirrored front');
+      assert(X>x && Z>z && U>u && V>v && u>=-30 && v>=-14 && U<=513 && V<=526);
+      const matches=map=>face.points.every(p=>{
+        const [a,b]=map(p[0]===X,p[2]===z);
+        return Math.abs(p[6]-(a?U:u))<1.5 && Math.abs(p[7]-(b?V:v))<1.5;
+      });
+      if(!matches((a,b)=>[a,b])){
+        assert.equal(fronts.length,1);
+        if(matches((a,b)=>[!a,b]))options.orientation='mirror';
+        else if(matches((a,b)=>[b,!a]))options.orientation='clockwise';
+        else throw Error('Unsupported UV orientation');
       }
       const sides=faces.filter(f=>f.ny===0 && f.xyz[0]>=x && f.xyz[1]>=z &&
         f.xyz[2]<=X && f.xyz[3]<=Z);
-      assert.equal(sides.length,4,'Check edge geometry manually');
+      if(!framed)assert.equal(sides.length,4,'Check edge geometry manually');
       edges.push(sides.map(f=>({normal:f.points[0].slice(3,6),uv:f.uv})));
       // A single canvas owns the entire atlas, including shared or wrapped UVs.
       const outer=fronts.length===1 ? [0,0,512,512] :
         bounds([face,...sides].flatMap(f=>f.points),6,7);
       const front=face.uv.slice();
-      for(const i of [1,3]) front[i]=face.points.filter(p=>p[2]===(i===1?Z:z))
+      if(!options.orientation)for(const i of [1,3]) front[i]=face.points.filter(p=>p[2]===(i===1?Z:z))
         .reduce((sum,p)=>sum+p[7]/2,0);
+      // Work in upright atlas coordinates. Undo this mapping on export.
+      if(options.orientation==='mirror')front.splice(0,4,512-U,v,512-u,V);
+      if(options.orientation==='clockwise')front.splice(0,4,512-V,u,512-v,U);
+      // 11a repeats both horizontal edges. Centre the unique part of its atlas.
+      if(front[0]<-1 && front[2]<=512 && fronts.length===1){
+        options.shiftX=-front[0];
+        front[2]-=front[0];front[0]=0;
+      }
+      if(front[1]<-1 || front[3]>513 || front[2]>513)options.repeatedEdges=true;
+      for(let i=0;i<4;i++)front[i]=Math.max(0,Math.min(512,front[i]));
       const ratio=(X-x)/(Z-z);
       uv.push([...front,...outer,fronts.length===1 ? ratio : Number(ratio.toFixed(7))]);
     }
   }
-  return {uv,edges};
+  if(columns===3 && rows===1){
+    // Shared side UVs must not let one photo overwrite the next panel.
+    for(const [i,v] of uv.entries()){
+      v[4]=i?(uv[i-1][2]+v[0])/2:0;
+      v[6]=i<2?(v[2]+uv[i+1][0])/2:512;
+      v[5]=0;v[7]=512;
+      assert(v[4]<=v[0] && v[6]>=v[2],'Overlapping fronts');
+    }
+    const top=Math.floor(Math.min(...uv.map(v=>v[1])));
+    if(top && edges.flat().every(s=>s.uv[3]<=top))options.keepTop=top;
+  }
+  if(count===56)options.keepRight=Math.ceil(uv[0][2]);
+  return {uv,edges,options};
 }
 
 function extract(model,texture,id,name,columns=1,rows=1) {
   assert(/^[a-z0-9_-]+$/i.test(id) && name.trim(), 'Invalid ID or title');
   const tex=readTexture(texture);
   assert(/^[a-z0-9_-]+$/i.test(tex.filename),'Check texture name');
-  const {uv,edges}=geometry(model,columns,rows);
+  const {uv,edges,options}=geometry(model,columns,rows);
   const entry={id,name,image:'assets/'+id+'.png',filename:tex.filename,
-    ...(tex.height===512?{}:{textureHeight:tex.height}),columns,rows,
+    ...(tex.width===512?{}:{textureWidth:tex.width}),
+    ...(tex.height===512?{}:{textureHeight:tex.height}),columns,rows,...options,
     statePic:{rect:[0,112,512,400],calibration:'estimated'},uv};
   return {entry,edges,image:png(tex)};
 }
@@ -163,7 +207,7 @@ module.exports={extract,decode,readTexture,geometry};
 if(require.main===module) {
   try {
     const [model,texture,id,name,out,cols='1',rows='1']=process.argv.slice(2);
-    assert(out,'Usage: node tools/extract.cjs model.ydr texture.ytd|texture.dds id "Title" new-directory [columns rows]');
+    assert(out,'Usage: node tools/extract.cjs model.ydr texture.ytd|texture.dds|model.ydr id "Title" new-directory [columns rows]');
     const {entry,edges,image}=extract(model,texture,id,name,Number(cols),Number(rows));
     fs.mkdirSync(out);
     fs.mkdirSync(path.join(out,'assets'));

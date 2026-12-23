@@ -23,13 +23,15 @@ node tools/extract.cjs ../vw_prop_vw_wallart_139a.ydr ../vw_prop_vw_wallart_139a
 
 Der Zielordner muss neu sein. Das Werkzeug erzeugt eine PNG unter `assets/`, einen Katalogentwurf in `entry.json` und die Seitennormalen mit UV-Grenzen in `edges.json`. Es ändert den Live-Katalog nicht. Die interne Texturbezeichnung stammt aus der YTD oder dem DDS-Dateinamen. Beim DDS-Import den Dateinamen mit der Materialreferenz im Modell abgleichen.
 
-Der Importer unterstützt die hier geprüften RSC7-PC-Layouts mit YDR-Version 165, einem High-LOD-Modell, einer Geometrie, 36 Byte pro Vertex und sechs Vierecken je Leinwand. Die Vorderseite zeigt nach −Y. Pro Feld werden vier seitliche Flächen anhand ihrer X/Z-Grenzen zugeordnet. Die physische Reihenfolge ist oben nach unten, dann links nach rechts innerhalb jeder Reihe. Die Pixel kommen aus der höchsten Auflösungsstufe einer opaken DXT1-Textur in einer einzelnen YTD-Version-13-Ressource oder einer klassischen DDS. Unterstützt sind 512 × 512 und 512 × 256 Pixel.
+Der Importer unterstützt RSC7-PC-Modelle der Version 165 mit einem High-LOD-Modell und 36 Byte pro Vertex. Als Quelle dienen DXT1-Texturen aus einer YTD der Version 13, einer klassischen DDS oder dem Modell selbst. Bei eingebetteten Motiven die YDR zweimal übergeben, zum Beispiel mit `node tools/extract.cjs ../ch_prop_ch_wallart_01a.ydr ../ch_prop_ch_wallart_01a.ydr ch_01a "Filmposter The Wizards Ruin" ../draft-ch-01a`. Kleine Rahmentexturen werden getrennt behandelt. Geprüfte Größen sind 256 × 256, 512 × 256, 512 × 512 und 512 × 1024.
 
-Andere Seitenlayouts, komprimierte Formate mit Alpha, mehrere Materialien, gespiegelte oder gedrehte Flächen und abweichende Vertex-Formate brauchen eine gesonderte Prüfung. Der Importer ist auf die fünf vorhandenen Modelle zugeschnitten. Bei einer Abweichung die Werte mit dem Modell bzw. einem CodeWalker-Export vergleichen. Die Rohdateien sind nicht im Repository enthalten.
+Der Katalog enthält 117 Einträge. `stateV` und `model` sind eindeutige Suchschlüssel. Führende Nullen unterscheiden Poster und Gemälde. Die 112 Ergänzungen verwenden bis zur Überprüfung im Spiel das Profil `estimated`. Unbekannte Mesh-Layouts und andere Kompressionsformate separat prüfen. Die Rohdateien sind nicht im Repository enthalten.
 
 ## Geometrie und Export
 
-Ein UV-Eintrag hat neun Zahlen. Die ersten vier geben die Vorderseite als links, oben, rechts, unten an. Die nächsten vier beschreiben die belegte Fläche einschließlich Kanten. Die letzte Zahl ist die reale Breite geteilt durch die Höhe. Beide UV-Achsen laufen von 0 bis 512, auch bei einer nur 256 Pixel hohen Textur. `textureHeight` gibt die tatsächliche Höhe bei 512 Pixeln Breite an.
+Ein UV-Eintrag hat neun Zahlen. Die ersten vier geben die Vorderseite als links, oben, rechts, unten an. Die nächsten vier begrenzen den Schreibbereich je Feld. Bei Dreiteilern liegen die Grenzen mittig zwischen den Vorderseiten. Die letzte Zahl ist die reale Breite geteilt durch die Höhe. Beide UV-Achsen laufen von 0 bis 512, auch bei einer nur 256 Pixel hohen Textur. `textureHeight` gibt die tatsächliche Höhe an. Die Breite steht in `textureWidth`. Beide Maße haben den Standardwert 512.
+
+Bei 11a und bei 18a/49a berücksichtigt `orientation` die Drehung bzw. Spiegelung. `shiftX` versetzt bei 04a und 05a den horizontalen Texturübergang. Überstehende UVs werden auf den einmal beschreibbaren Bereich begrenzt. Leicht schräge UVs sind rechteckig angenähert. `keepTop` schützt den gemeinsamen Rand von 140a/141a und `keepRight` den Rahmen von 57a. Bei 34a teilen sich Teile des Rahmens die UVs des rechten Motivs.
 
 | ID | Modellbesonderheit | Prüfnachweis |
 | --- | --- | --- |
@@ -47,7 +49,7 @@ Die ersten Exporte zeigten ganze Porträts über mehrere Reihen. Der Vergleich v
 
 1. Unkorrigiertes Messraster aus „Kalibrierung“ hochladen und auf dem Prop ablesen. Die vier Farbspalten sind je 128 Einheiten breit. Die Zahlen markieren Y in 16er-Schritten.
 2. Sichtbare Grenzen mit den UVs vergleichen. Wenn ein Modell nur einen Teil der Textur zeigt, diesen Effekt nicht doppelt kompensieren. Bei Donuts fehlt die vierte Spalte durch die Geometrie.
-3. `statePic.rect` gibt die Grenzen bezogen auf die gesamte quadratische Upload-Datei an. Für die bisherigen fünf Vorlagen gilt `[0,112,512,400]`. Bei 2048 × 2048 ergibt das Y 448 bis 1600 mit exklusiver Untergrenze. `compensate()` passt die gesamte Textur einmal in diese Fläche ein und verlängert die äußeren Pixel bis zum Dateirand.
+3. `statePic.rect` gibt die Grenzen bezogen auf die gesamte quadratische Upload-Datei an. Für die fünf ursprünglich geprüften Vorlagen gilt `[0,112,512,400]`. Bei 2048 × 2048 ergibt das Y 448 bis 1600 mit exklusiver Untergrenze. `compensate()` passt die gesamte Textur einmal in diese Fläche ein und verlängert die äußeren Pixel bis zum Dateirand.
 4. Ohne Bildbeleg zunächst `estimated` verwenden. Nach Abgleich eines Rasters `grid`, nach bestätigtem fertigem Motiv im Spiel `ingame`. Neue abweichende Werte nur im betroffenen Profil ändern.
 
 „StatePic Upload“ ist die Standardausgabe. „Original“ überspringt den Ausgleich und erhält das native Seitenverhältnis. Der erste Modus bleibt auch für Donuts quadratisch. Der zweite erzeugt dort zum Beispiel 2048 × 1024 Pixel.
