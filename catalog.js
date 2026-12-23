@@ -53,8 +53,19 @@ const paintings = [
     textureHeight: 256,
     columns: 1,
     rows: 1,
-    statePic: { rect: [0, 112, 512, 400], calibration: 'estimated' },
+    statePic: { rect: [0, 112, 512, 400], calibration: 'grid' },
     hint: 'Die Vorschau zeigt die Vorderseite im Querformat. Sie nutzt die linken 70 % der Textur. Beide Seiten greifen auf denselben schmalen Streifen rechts daneben zu.',
     uv: [[0, 0, 358.0859375, 511.88671875, 0, 0, 512, 512, 1.400390625]]
+  },
+  {
+    id: '30a',
+    name: 'Gemälde Girl Face',
+    image: 'assets/30a.png',
+    filename: 'prop_geoface_d',
+    columns: 1,
+    rows: 1,
+    statePic: { rect: [0, 112, 512, 400], calibration: 'grid' },
+    hint: 'Die Vorderseite zeigt das ganze quadratische Bild. Die Seiten wiederholen schmale Randstreifen (oben 5,4 %, unten 4 %, links 3,7 %, rechts 3,3 %).',
+    uv: [[0, 0, 512, 512, 0, 0, 512, 512, 1]]
   }
 ];

@@ -2,6 +2,8 @@
 
 [Bilderwand für StateV öffnen](https://shaagmann.github.io/PictureConverter/)
 
+[Gemälde Girl Face](https://shaagmann.github.io/PictureConverter/?painting=30a) verwendet die volle quadratische Vorderseite von `vw_prop_vw_wallart_30a`. Die Seiten wiederholen schmale Randstreifen. Die Textur heißt `prop_geoface_d`.
+
 [Gemälde Donuts](https://shaagmann.github.io/PictureConverter/?painting=138a) verwendet das Querformat von `vw_prop_vw_wallart_138a`. Die Vorderseite nutzt rund 358 × 256 Pixel der Textur `prop_rusty_d`. Für YTD wird 2:1 exportiert, für StatePic eine quadratische Datei mit Zuschnittsausgleich.
 
 [Gemälde Bam - Wasted](https://shaagmann.github.io/PictureConverter/?painting=115a) zeigt auf der Vorderseite von `vw_prop_vw_wallart_115a` das ganze Motiv. Die vier Seiten wiederholen jeweils ihren eigenen Randstreifen. Der Export heißt `prop_popart3_d.webp` oder `prop_popart3_d.png`.
@@ -46,7 +48,8 @@ GitHub Pages veröffentlicht den Ordner `/ (root)` aus `main`. Kein Build erford
 
 Die Werte in `statePic.rect` beschreiben den sichtbaren Ausschnitt als [links, oben, rechts, unten] auf einer 512er Referenz. Rechts und unten sind exklusive Grenzen. Der Export passt die gesamte Textur einmal in dieses Rechteck ein. Die UV-Koordinaten des Modells bleiben unverändert.
 
-- 138a · Donuts · Mittiger Standardwert, noch ohne Messraster (`estimated`).
+- 30a · Girl Face · Alle vier Rasterspalten und Y 112 bis 400 (`grid`).
+- 138a · Donuts · Links rund 70 % des Rasters und Y 112 bis 400 (`grid`). Die horizontale Begrenzung ist bereits im UV-Bereich der Vorderseite enthalten.
 - 115a · Bam - Wasted · Messraster von Y 112 bis 400 (`grid`).
 - 139a · 4 × 3 · Der mittige Ausschnitt wurde im Spiel bestätigt (`ingame`).
 - 10a · Cat Hat Vigorous · Messraster von Y 112 bis 400 (`grid`).
