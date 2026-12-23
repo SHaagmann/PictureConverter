@@ -2,6 +2,8 @@
 
 [Bilderwand für StateV öffnen](https://shaagmann.github.io/PictureConverter/)
 
+[Hinweise für Codex](AGENTS.md) · [Projektkontext und Extraktionswerkzeug](PROJECT_CONTEXT.md)
+
 [Gemälde Girl Face](https://shaagmann.github.io/PictureConverter/?painting=30a) verwendet die volle quadratische Vorderseite von `vw_prop_vw_wallart_30a`. Die Seiten wiederholen schmale Randstreifen. Die Textur heißt `prop_geoface_d`.
 
 [Gemälde Donuts](https://shaagmann.github.io/PictureConverter/?painting=138a) verwendet das Querformat von `vw_prop_vw_wallart_138a`. Die Vorderseite nutzt rund 358 × 256 Pixel der Textur `prop_rusty_d`. Für YTD wird 2:1 exportiert, für StatePic eine quadratische Datei mit Zuschnittsausgleich.
