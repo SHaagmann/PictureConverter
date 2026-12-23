@@ -2,6 +2,8 @@
 
 [Bilderwand für StateV öffnen](https://shaagmann.github.io/PictureConverter/)
 
+[Gemälde Cat Hat Vigorous](https://shaagmann.github.io/PictureConverter/?painting=10a) verwendet die vollständige quadratische Vorderseite von `vw_prop_vw_wallart_10a`. Alle vier Seiten greifen auf den unteren Bildstreifen zu. Der Export heißt `prop_prbg_d.webp` oder `prop_prbg_d.png`.
+
 Die erste Vorlage **Gemälde 4 by 3 multicolored squares** verwendet die UV-Koordinaten des Modells `vw_prop_vw_wallart_139a`. Die Fotos bleiben im Browser. Speichere vor dem Verlassen eine bearbeitbare HTML-Kopie, um später weiterzumachen.
 
 ## Bilder einsetzen

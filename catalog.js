@@ -22,5 +22,16 @@ const paintings = [
       [258.7421875,343.734375,376.75,503.328125,255.4921875,339.328125,380.671875,511.109375,1.0194805],
       [384.59375,343.734375,502.6015625,503.328125,380.671875,339.328125,511.03125,511.109375,1.0194805]
     ]
+  },
+  {
+    id: '10a',
+    name: 'Gemälde Cat Hat Vigorous',
+    image: 'assets/10a.png',
+    filename: 'prop_prbg_d',
+    columns: 1,
+    rows: 1,
+    crop: 'fix',
+    hint: 'Die ganze Textur bildet die quadratische Vorderseite. Alle vier Seiten zeigen zusätzlich die unteren 5,3 % deines Motivs.',
+    uv: [[0, 0, 512, 512, 0, 0, 512, 512, 1]]
   }
 ];
