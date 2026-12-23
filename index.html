@@ -6,7 +6,23 @@ details{padding:14px;background:#1b1d22;border-radius:10px}summary{cursor:pointe
 [hidden]{display:none!important}
 .catalog{display:flex;align-items:center;gap:15px;margin-bottom:20px;background:#1b1d22;padding:12px 16px;border:1px solid #34363c;border-radius:12px}
 .catalog label{margin:0;font-weight:600}
-.catalog select{min-width:0}
+
+.picker{position:relative;min-width:0;flex:1;z-index:5}
+#painting{width:100%;background:#27292f;color:#fff;padding:12px 46px 12px 40px;border-radius:8px;font:inherit;border:1px solid #494b52;text-overflow:ellipsis}
+#painting:focus{outline:2px solid #ff7867}
+#painting::placeholder{color:#c3c4cf}
+.picker svg{position:absolute;top:15px;left:13px;color:#c3c4cf;pointer-events:none}
+#browse{position:absolute;right:2px;top:2px;width:42px;height:44px;background:transparent;border:0;padding:0;font-size:20px}
+#results{position:absolute;top:calc(100% + 6px);left:0;right:0;border:1px solid #494b52;background:#202126;border-radius:10px;overflow:hidden;box-shadow:0 12px 35px #0009}
+#hits{padding:9px 14px;color:#c3c4cf;font-size:13px}
+#matches{position:relative;max-height:min(350px,43vh);overflow-y:auto;overscroll-behavior:contain}
+#matches [role=option]{display:flex;align-items:center;gap:12px;padding:9px 12px;cursor:pointer;border-top:1px solid #35363c}
+#matches [aria-selected=true]{background:#473030;box-shadow:inset 3px 0 #ff7867}
+#matches [role=option]:hover{background:#393b42}
+#matches img{width:42px;height:42px;object-fit:cover;border-radius:5px}
+#matches span:last-child{margin-left:auto;color:#ccc;font:13px monospace;white-space:nowrap}
+@media(max-width:480px){#matches [role=option]{gap:7px;font-size:14px}#matches img{width:30px;height:30px}#matches span:last-child{font-size:11px}}
+
 #dimensions{font:13px monospace;color:#c3c4cf}
 main{margin:1vh auto}aside{padding:18px}aside p{margin:7px 0 12px}
 aside label{margin-top:12px}details{margin:10px 0}details+br{display:none}
@@ -18,7 +34,12 @@ aside label{margin-top:12px}details{margin:10px 0}details+br{display:none}
 <body><main>
 <header><small>STATEV &nbsp; / &nbsp; TEXTUREN</small><span id="dimensions">2048 × 2048 px</span></header>
 <h1>Picture Converter</h1>
-<div class="catalog"><label for="painting">Gemälde</label><select id="painting"></select></div>
+<div class="catalog"><label for="painting">Gemälde</label><div class="picker">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+<input type="text" id="painting" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Name, Modell-ID oder Textur suchen …">
+<button type="button" id="browse" tabindex="-1" aria-label="Gemäldeliste öffnen oder schließen">⌄</button>
+<div id="results" hidden><div id="hits" role="status"></div><div id="matches" role="listbox" aria-label="Suchergebnisse"></div></div>
+</div></div>
 <noscript>Bitte aktiviere JavaScript für den Editor.</noscript>
 <p id="initial" role="status">Vorlage wird geladen …</p>
 <article hidden><div><section id="grid"><canvas id="sheet" width="512" height="384"></canvas></section>
@@ -51,15 +72,125 @@ const requested=new URLSearchParams(location.search).get('painting');
 const preset=paintings.find(p=>p.id===requested)||paintings[0];
 const {columns,rows,uv,image:src}=preset;
 if(columns*rows!==uv.length)throw Error('Ungültige Anzahl an UV-Feldern');
-for(const item of paintings)$('painting').add(new Option(item.name,item.id));
-$('painting').value=preset.id;
-$('painting').onchange=e=>{
- const id=e.target.value;
- if(cells.some(c=>c.img)&&!confirm('Vorlage wechseln? Ungespeicherte Bilder gehen verloren.')){
-   e.target.value=preset.id;return
+function normalize(value){
+ return value.toLocaleLowerCase('de').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u')
+  .normalize('NFD').replace(/\p{M}/gu,'').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+}
+const searchIndex=paintings.map(item=>({
+ item,
+ title:normalize(item.name.replace(/^Gemälde\s+/i,'')),
+ text:normalize([item.name,item.id,item.filename,'vw_prop_vw_wallart_'+item.id,item.columns+'x'+item.rows].join(' '))
+})).sort((a,b)=>a.title.localeCompare(b.title,'de',{numeric:true}))
+function searchPaintings(query){
+ const q=normalize(query),words=q.split(' ')
+ const results=searchIndex.filter(row=>words.every(word=>row.text.includes(word)))
+ if(q){
+  const rank=row=>row.item.id===q||row.title===q?0:row.title.startsWith(q)?1:2
+  results.sort((a,b)=>rank(a)-rank(b))
  }
- const url=new URL(location.href);url.searchParams.set('painting',id);location.assign(url)
-};
+ return results.map(row=>row.item)
+}
+function setupPicker(){
+ const box=$('painting'),list=$('matches'),panel=$('results'),toggle=$('browse')
+ const single=paintings.length===1
+ box.value=preset.name
+ box.readOnly=single
+ toggle.hidden=single
+ if(single)return
+ let found=[],active=-1
+ function close(){
+  panel.hidden=true
+  box.setAttribute('aria-expanded','false')
+  box.removeAttribute('aria-activedescendant')
+  box.value=preset.name
+  list.replaceChildren()
+ }
+ function choose(item){
+  if(!item||box.disabled)return
+  close()
+  box.blur()
+  if(item.id===preset.id)return
+  if(cells.some(c=>c.img)&&!confirm('Vorlage wechseln? Ungespeicherte Bilder gehen verloren.'))return
+  const url=new URL(location.href)
+  url.searchParams.set('painting',item.id)
+  location.assign(url)
+ }
+ // Only create thumbnails for the first page and for subsequent pages on demand.
+ function more(){
+  const start=list.children.length
+  for(const [offset,item] of found.slice(start,start+12).entries()){
+   const i=start+offset,row=document.createElement('div')
+   row.id='match-'+i
+   row.setAttribute('role','option')
+   row.setAttribute('aria-selected','false')
+   row.setAttribute('aria-posinset',i+1)
+   row.setAttribute('aria-setsize',found.length)
+   const image=document.createElement('img')
+   image.alt=''
+   image.loading='lazy'
+   image.src=item.image
+   const title=document.createElement('span'),meta=document.createElement('span')
+   title.textContent=item.name
+   meta.textContent=item.id+' · '+item.columns+'×'+item.rows
+   row.append(image,title,meta)
+   row.onmousedown=e=>e.preventDefault()
+   row.onclick=()=>choose(item)
+   list.append(row)
+  }
+ }
+ function highlight(i){
+  if(!found.length)return
+  list.children[active]?.setAttribute('aria-selected','false')
+  active=Math.max(0,Math.min(i,found.length-1))
+  while(active>=list.children.length)more()
+  const row=list.children[active]
+  row.setAttribute('aria-selected','true')
+  box.setAttribute('aria-activedescendant',row.id)
+  if(row.offsetTop<list.scrollTop)list.scrollTop=row.offsetTop
+  else if(row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)
+   list.scrollTop=row.offsetTop+row.offsetHeight-list.clientHeight
+ }
+ function show(){
+  found=searchPaintings(box.value)
+  panel.hidden=false
+  box.setAttribute('aria-expanded','true')
+  box.removeAttribute('aria-activedescendant')
+  active=-1
+  list.replaceChildren()
+  list.scrollTop=0
+  $('hits').textContent=found.length?found.length+' von '+paintings.length+' Gemälden':'Keine Treffer. Probier einen anderen Namen oder eine Modell-ID.'
+  more()
+  if(box.value.trim())highlight(0)
+ }
+ function open(){
+  if(single||box.disabled||!panel.hidden)return
+  box.value=''
+  show()
+ }
+ box.onfocus=open
+ box.onclick=open
+ box.oninput=show
+ box.onblur=close
+ toggle.onmousedown=e=>e.preventDefault()
+ toggle.onclick=()=>{
+  if(box.disabled)return
+  if(!panel.hidden){close();box.blur()}
+  else{box.focus();open()}
+ }
+ list.onscroll=()=>{
+  if(!panel.hidden&&list.scrollTop+list.clientHeight>=list.scrollHeight-100)more()
+ }
+ box.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='Escape'){e.preventDefault();close();box.blur();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();open()
+   highlight(active<0?0:active+(e.key==='ArrowDown'?1:-1))
+  }
+  if(e.key==='Enter'){e.preventDefault();choose(found[active])}
+ }
+}
+setupPicker()
 $('legacy').hidden=preset.id!=='139a';
 const sheet=$('sheet');
 // UV coordinates use a 512-unit square even for non-square textures.
@@ -360,7 +491,7 @@ $('project').onclick=()=>{
  const background=surface(512,nativeHeight);background.getContext('2d').drawImage(original,0,0);
  const script=root.querySelector('#catalog');script.removeAttribute('src');
  script.textContent='const paintings='+JSON.stringify([{...preset,image:background.toDataURL()}]).replaceAll('<','\\u003c')+';';
- root.querySelector('#painting').replaceChildren();
+ root.querySelector('#matches').replaceChildren();root.querySelector('#results').hidden=true;
  root.querySelector('#data').textContent=JSON.stringify({painting:preset.id,format:$('format').value,crop:$('crop').value,resolution:resolution(),...cells.map(c=>c.img?{url:c.img.src,dx:c.dx,dy:c.dy,zoom:c.zoom,mode:c.mode,color:c.color}:null)});
  root.querySelector('#save').disabled=false;root.querySelector('#project').disabled=false;root.querySelector('#status').textContent='Die Markierung bleibt nur in der Vorschau.';
  download(new Blob(['<!doctype html>',root.outerHTML],{type:'text/html'}),'GTA-'+preset.id+'-Projekt.html')

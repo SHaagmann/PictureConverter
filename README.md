@@ -12,6 +12,10 @@
 
 Die erste Vorlage **Gemälde 4 by 3 multicolored squares** verwendet die UV-Koordinaten des Modells `vw_prop_vw_wallart_139a`. Die Fotos bleiben im Browser. Speichere vor dem Verlassen eine bearbeitbare HTML-Kopie, um später weiterzumachen.
 
+## Gemälde suchen
+
+Klicke ins Feld „Gemälde“ und tippe einen Namen, eine Modell-ID, einen Texturnamen oder ein Raster wie `4x3` ein. Auch Wortteile in beliebiger Reihenfolge funktionieren, etwa `face girl`. Mit ↑ und ↓ navigierst du durch die Treffer, mit Enter öffnest du ein Gemälde und mit Esc schließt du die Liste. Die Suche verändert das aktuelle Bild erst nach der Auswahl.
+
 ## Bilder einsetzen
 
 PNG- und WebP-Downloads übernehmen den Gemäldenamen aus der Auswahl, etwa `Gemälde Donuts.webp`. Messraster erhalten den Zusatz ` - Messraster`. Für den direkten YTD-Import steht der interne Texturname im Katalog unter `filename`.
