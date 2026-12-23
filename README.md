@@ -6,13 +6,15 @@
 
 [Gemälde Donuts](https://shaagmann.github.io/PictureConverter/?painting=138a) verwendet das Querformat von `vw_prop_vw_wallart_138a`. Die Vorderseite nutzt rund 358 × 256 Pixel der Textur `prop_rusty_d`. Für YTD wird 2:1 exportiert, für StatePic eine quadratische Datei mit Zuschnittsausgleich.
 
-[Gemälde Bam - Wasted](https://shaagmann.github.io/PictureConverter/?painting=115a) zeigt auf der Vorderseite von `vw_prop_vw_wallart_115a` das ganze Motiv. Die vier Seiten wiederholen jeweils ihren eigenen Randstreifen. Der Export heißt `prop_popart3_d.webp` oder `prop_popart3_d.png`.
+[Gemälde Bam - Wasted](https://shaagmann.github.io/PictureConverter/?painting=115a) zeigt auf der Vorderseite von `vw_prop_vw_wallart_115a` das ganze Motiv. Die vier Seiten wiederholen jeweils ihren eigenen Randstreifen. Die Textur heißt `prop_popart3_d`.
 
-[Gemälde Cat Hat Vigorous](https://shaagmann.github.io/PictureConverter/?painting=10a) verwendet die vollständige quadratische Vorderseite von `vw_prop_vw_wallart_10a`. Alle vier Seiten greifen auf den unteren Bildstreifen zu. Der Export heißt `prop_prbg_d.webp` oder `prop_prbg_d.png`.
+[Gemälde Cat Hat Vigorous](https://shaagmann.github.io/PictureConverter/?painting=10a) verwendet die vollständige quadratische Vorderseite von `vw_prop_vw_wallart_10a`. Alle vier Seiten greifen auf den unteren Bildstreifen zu. Die Textur heißt `prop_prbg_d`.
 
 Die erste Vorlage **Gemälde 4 by 3 multicolored squares** verwendet die UV-Koordinaten des Modells `vw_prop_vw_wallart_139a`. Die Fotos bleiben im Browser. Speichere vor dem Verlassen eine bearbeitbare HTML-Kopie, um später weiterzumachen.
 
 ## Bilder einsetzen
+
+PNG- und WebP-Downloads übernehmen den Gemäldenamen aus der Auswahl, etwa `Gemälde Donuts.webp`. Messraster erhalten den Zusatz ` - Messraster`. Für den direkten YTD-Import steht der interne Texturname im Katalog unter `filename`.
 
 1. Gemälde und Startfeld wählen. Ein oder mehrere Bilder per Dateiauswahl oder Drag-and-drop einfügen. Die Reihenfolge läuft von links nach rechts und dann nach unten. Überzählige Dateien werden übersprungen.
 2. Fotos ziehen, mit den Pfeiltasten verschieben oder zoomen. Mit Umschalt gehen die Pfeiltasten in Zehnerschritten.

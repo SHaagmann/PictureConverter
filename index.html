@@ -302,7 +302,7 @@ $('save').onclick=async()=>{
   const source=result(requested);
   const {blob,n,q}=web?await compact(source):{blob:await encode(source,'image/png'),n:requested};
   if(web&&blob.size>=byteLimit)throw Error('size');
-  download(blob,preset.filename+'.'+fmt);
+  download(blob,preset.name+'.'+fmt);
   $('status').textContent=fmt.toUpperCase()+' · '+n+' × '+Math.round(n*source.height/source.width)+' px · '+blob.size.toLocaleString('de-DE')+' Bytes'+(web?' · '+q+' % Qualität':'')+(n<requested?' · Auflösung für das 2-MB-Limit reduziert.':'')
  }catch(e){$('status').textContent=e.message==='format'&&web?'WebP-Export fehlgeschlagen. Bitte in Chrome oder Edge öffnen.':'Export fehlgeschlagen. Bitte eine kleinere Auflösung wählen.'}
  finally{controls.forEach(id=>$(id).disabled=false)}
@@ -336,7 +336,7 @@ $('test').onclick=()=>{
  g.fillStyle='#fff';g.fillRect(x+4,y,X[i+1]-x-8,1);g.fillStyle='#111';g.fillRect(x+31,y-7,65,15);
  g.fillStyle='#fff';g.fillText((i+1)+' / '+y,x+63,y)
  }
- out.toBlob(b=>download(b,'Messraster.png'))
+ out.toBlob(b=>download(b,preset.name+' - Messraster.png'))
 };
 $('importOld').onclick=()=>$('old').click();
 $('old').onchange=async e=>{
