@@ -16,7 +16,7 @@ Die erste Vorlage **Gemälde 4 by 3 multicolored squares** verwendet die UV-Koor
 
 1. Gemälde und Startfeld wählen. Ein oder mehrere Bilder per Dateiauswahl oder Drag-and-drop einfügen. Die Reihenfolge läuft von links nach rechts und dann nach unten. Überzählige Dateien werden übersprungen.
 2. Fotos ziehen, mit den Pfeiltasten verschieben oder zoomen. Mit Umschalt gehen die Pfeiltasten in Zehnerschritten.
-3. Für StatePic „Für StatePic Uload“ aktiv lassen. Der Editor berücksichtigt automatisch das Profil des gewählten Gemäldes. Für einen direkten Texturtausch ohne Beschnitt „Original“ wählen.
+3. Für StatePic „StatePic Upload“ aktiv lassen. Der Editor berücksichtigt automatisch das Profil des gewählten Gemäldes. Für einen direkten Texturtausch ohne Beschnitt „Original“ wählen.
 4. WebP bleibt unter 2.000.000 Bytes. Wenn die Kompression allein nicht reicht, sinkt die Auflösung in Stufen. PNG hat kein Größenlimit.
 
 ## Weitere Vorlagen
