@@ -64,6 +64,16 @@ GitHub Pages veröffentlicht den Ordner `/ (root)` aus `main`. Kein Build erford
 
 Die Werte in `statePic.rect` beschreiben den sichtbaren Ausschnitt als [links, oben, rechts, unten] auf einer 512er Referenz. Rechts und unten sind exklusive Grenzen. Der Export passt die gesamte Textur einmal in dieses Rechteck ein. Die UV-Koordinaten des Modells bleiben unverändert.
 
+- 01a · Eggplant · Alle vier Rasterspalten und Y 112 bis 400 (Messraster).
+- 02a · Frau mit AK · Die Vorderseite zeigt die linken 71 % der Textur und Y 112 bis 400 (Messraster).
+- 05a · Pisswasser Türkis · Links erscheint der letzte Streifen von Spalte 4, dann folgen Spalten 1 und 2 und ein Teil von Spalte 3. Das Messraster zeigt Y 112 bis 400.
+- 11a · Scribble Streifen · Das Raster ist um 90° im Uhrzeigersinn gedreht. Y 112 liegt rechts, Y 400 links. Unten ist ein schmaler Teil der vierten Spalte sichtbar.
+- 18a · Car rim · Das Messraster ist horizontal gespiegelt. Links ist Spalte 4 angeschnitten, rechts steht Spalte 1. Y 112 bis 400 sind sichtbar.
+- 33a · Palm 3 Piece · Alle drei Felder zeigen Y 112 bis 400. Von links nach rechts sind die Rasterspalten 1–2, 2–3 und 3–4 zu sehen.
+- 34a · Conspiracy 3 Piece · Die drei Vorderseiten zeigen die Rasterspalten 1–2, 2–3 und 3–4 mit etwa Y 112 bis 400. Alle drei Rahmen wiederholen Ausschnitte des rechten Motivs.
+- 140a · Landmark 3 piece · Auf allen drei Vorderseiten reicht das Raster rechnerisch von Y 123 bis 399. Der obere Kantenstreifen erklärt die fehlende 112. Das StatePic-Profil bleibt bei Y 112 bis 400.
+- ch_01a · The Wizards Ruin · Alle vier Spalten, rechnerisch Y 120 bis 400. Die erste sichtbare Rasterzahl ist 128. Der Rahmen liegt außerhalb des Motivs.
+- 57a · Vickasso · Die Bildfläche zeigt Spalten 1 bis 3 und einen schmalen Teil von Spalte 4, Y 112 bis 400. Der Rahmen nutzt ebenfalls Spalte 4.
 - 30a · Girl Face · Alle vier Rasterspalten und Y 112 bis 400 (`grid`).
 - 138a · Donuts · Links rund 70 % des Rasters und Y 112 bis 400 (`grid`). Die horizontale Begrenzung ist bereits im UV-Bereich der Vorderseite enthalten.
 - 115a · Bam - Wasted · Messraster von Y 112 bis 400 (`grid`).
@@ -74,7 +84,7 @@ Neue Vorlagen starten mit dem mittigen 16:9-Ausschnitt. Für abweichende Zuschni
 
 ## 112 weitere Gemälde und Poster
 
-Die Vorderseiten stammen aus den jeweiligen Modellen. Der StatePic-Ausschnitt dieser Vorlagen ist geschätzt und noch nicht im Spiel bestätigt. Die Suche akzeptiert auch die StateV-Kennung. Beispielsweise öffnet `wallArt1` das Gemälde Eggplant und `wallArt01` das Filmposter The Wizards Ruin. Bei den neun Arcade-Postern ergibt 512 Pixel Breite im Modus „Original“ eine Höhe von 1024 Pixeln. Bei 256 × 256 großen Vorlagen beträgt die kleinste Ausgabe 512 × 512.
+Die Vorderseiten stammen aus den jeweiligen Modellen. Eggplant, Frau mit AK, Pisswasser Türkis, Scribble Streifen, Car rim, Palm 3 Piece, Conspiracy 3 Piece, Vickasso, Landmark 3 piece und The Wizards Ruin wurden mit dem Messraster abgeglichen. Die übrigen 102 Vorlagen in dieser Tabelle nutzen den geschätzten StatePic-Ausschnitt. Die Suche akzeptiert auch die StateV-Kennung. Beispielsweise öffnet `wallArt1` das Gemälde Eggplant und `wallArt01` das Filmposter The Wizards Ruin. Bei den neun Arcade-Postern ergibt 512 Pixel Breite im Modus „Original“ eine Höhe von 1024 Pixeln. Bei 256 × 256 großen Vorlagen beträgt die kleinste Ausgabe 512 × 512.
 
 | Direktlink | StateV | Modell | Textur |
 |---|---|---|---|

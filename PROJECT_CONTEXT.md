@@ -25,7 +25,7 @@ Der Zielordner muss neu sein. Das Werkzeug erzeugt eine PNG unter `assets/`, ein
 
 Der Importer unterstützt RSC7-PC-Modelle der Version 165 mit einem High-LOD-Modell und 36 Byte pro Vertex. Als Quelle dienen DXT1-Texturen aus einer YTD der Version 13, einer klassischen DDS oder dem Modell selbst. Bei eingebetteten Motiven die YDR zweimal übergeben, zum Beispiel mit `node tools/extract.cjs ../ch_prop_ch_wallart_01a.ydr ../ch_prop_ch_wallart_01a.ydr ch_01a "Filmposter The Wizards Ruin" ../draft-ch-01a`. Kleine Rahmentexturen werden getrennt behandelt. Geprüfte Größen sind 256 × 256, 512 × 256, 512 × 512 und 512 × 1024.
 
-Der Katalog enthält 117 Einträge. `stateV` und `model` sind eindeutige Suchschlüssel. Führende Nullen unterscheiden Poster und Gemälde. Die 112 Ergänzungen verwenden bis zur Überprüfung im Spiel das Profil `estimated`. Unbekannte Mesh-Layouts und andere Kompressionsformate separat prüfen. Die Rohdateien sind nicht im Repository enthalten.
+Der Katalog enthält 117 Einträge. `stateV` und `model` sind eindeutige Suchschlüssel. Führende Nullen unterscheiden Poster und Gemälde. Von den 112 Ergänzungen wurden Eggplant (01a), Frau mit AK (02a), Pisswasser Türkis (05a), Scribble Streifen (11a), Car rim (18a), Palm 3 Piece (33a), Conspiracy 3 Piece (34a), Vickasso (57a), Landmark 3 piece (140a) und The Wizards Ruin (ch_01a) per Messraster geprüft. Die übrigen 102 verwenden bis zur Überprüfung im Spiel das Profil `estimated`. Unbekannte Mesh-Layouts und andere Kompressionsformate separat prüfen. Die Rohdateien sind nicht im Repository enthalten.
 
 ## Geometrie und Export
 
